@@ -84,11 +84,11 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 .art a:hover img { transform: scale(1.04); }
 .hint { margin: 0; color: var(--muted); font-size: 15px; }
 
-/* One line of the poem per line. A line too long for a phone wraps with its
-   second half indented, so the line breaks still read as the poem's own. */
+/* One line of the poem per line. On a narrow screen the script shrinks the text so every
+   line fits on one row; only on a very small screen does a line still wrap, with its second half indented. */
 .poem + .poem { margin-top: 48px; padding-top: 40px; border-top: 1px solid var(--rule); }
 .poem h3 { margin: 0 0 16px; font: 600 22px/1.25 var(--display); }
-.poem p { margin: 0; max-width: 42ch; line-height: 1.6; }
+.poem p { margin: 0; line-height: 1.6; }
 .poem span { display: block; padding-left: 1.5em; text-indent: -1.5em; overflow-wrap: break-word; }
 
 /* Games and programs, Music, Art, Poems and Community share one spot, one tab at a time.
@@ -268,9 +268,22 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
     bar.classList.toggle("two-rows", tooWide);
   };
   fit();
-  if (window.ResizeObserver) new ResizeObserver(fit).observe(bar.parentElement);
-  else addEventListener("resize", fit);
-  document.fonts?.ready.then(fit);
+  // Shrink a poem's text until its longest line fits on one row, down to 12px at the smallest.
+  const fitPoems = () => {
+    for (const p of document.querySelectorAll(".poem p")) {
+      if (!p.getClientRects().length) continue;
+      p.style.fontSize = "";
+      p.style.whiteSpace = "nowrap";
+      const full = parseFloat(getComputedStyle(p).fontSize);
+      const ratio = p.clientWidth / p.scrollWidth;
+      p.style.whiteSpace = "";
+      if (ratio < 1) p.style.fontSize = `${Math.max(12, Math.floor(full * ratio * 0.97 * 10) / 10)}px`;
+    }
+  };
+  const refit = () => { fit(); fitPoems(); };
+  if (window.ResizeObserver) new ResizeObserver(refit).observe(bar.parentElement);
+  else addEventListener("resize", refit);
+  document.fonts?.ready.then(refit);
   const show = (id, focus) => {
     for (const t of tabs) {
       const on = t.getAttribute("aria-controls") === id;
@@ -279,6 +292,7 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
       document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
       if (on && focus) t.focus();
     }
+    fitPoems();
     // Leaving Music stops whatever was playing there.
     if (id !== "music") document.querySelector("#music .player")?.dispatchEvent(new Event("stop"));
   };
