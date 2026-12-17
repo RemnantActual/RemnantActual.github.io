@@ -91,8 +91,8 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 .poem p { margin: 0; max-width: 42ch; line-height: 1.6; }
 .poem span { display: block; padding-left: 1.5em; text-indent: -1.5em; overflow-wrap: break-word; }
 
-/* Games and programs, Music, Art and Poems share one spot, one tab at a time.
-   Without JavaScript the tabs stay hidden and all four show, one under the other. */
+/* Games and programs, Music, Art, Poems and Community share one spot, one tab at a time.
+   Without JavaScript the tabs stay hidden and all five show, one under the other. */
 .tabs { display: flex; gap: 8px; margin: 0 0 24px; border-bottom: 1px solid var(--rule); }
 .tabs[hidden] { display: none; }
 .tabs button { padding: 10px 2px; margin: 0 14px -1px 0; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted);
@@ -112,7 +112,7 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
   .tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tabs { position: sticky; top: 0; z-index: 1; background: var(--bg); }
   .tabs button { font-size: 16px; margin-right: 10px; }
-  /* Four tabs on a narrow phone: a little smaller, and if they still don't fit, the last wraps to a second row. */
+  /* Five tabs on a phone: a little smaller, and the ones that don't fit wrap to a second row. */
   .tabs { flex-wrap: wrap; }
 }
 @media (max-width: 400px) {
@@ -138,6 +138,7 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
       <button role="tab" id="tab-music" aria-controls="music">Music</button>
       <button role="tab" id="tab-art" aria-controls="art">Art</button>
       <button role="tab" id="tab-poems" aria-controls="poems">Poems</button>
+      <button role="tab" id="tab-community" aria-controls="community">Community</button>
     </nav>
     <div class="work">
     <section id="games">
@@ -216,15 +217,15 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
         </p>
       </article>
     </section>
-    </div>
 
-    <section>
+    <section id="community">
       <h2>The community</h2>
       <ul class="links">
         <li><a href="https://remnantactual.github.io/CCN/"><img src="img/outer-heaven.webp" alt=""><span><b>Outer Heaven</b><small>My worldbuilding Discord server</small></span></a></li>
         <li><a href="https://remnantactual.github.io/MessageBoard/"><img src="img/art/uplink.webp" alt=""><span><b>Message board</b><small>Server notices and the Song of the Day</small></span></a></li>
       </ul>
     </section>
+    </div>
 
     <section>
       <h2>Find me</h2>
@@ -242,7 +243,7 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 </div>
 
 <script>
-// Tabs for Games & Programs, Music, Art and Poems. The address keeps the open one (#games, #music, #art, #poems),
+// Tabs for Games & Programs, Music, Art, Poems and Community. The address keeps the open one (#games, #music, #art, #poems, #community),
 // so a link straight to a tab opens it.
 {
   const tabs = [...document.querySelectorAll(".tabs [role=tab]")];
