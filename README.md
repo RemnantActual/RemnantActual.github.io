@@ -2,5 +2,5 @@
 
 Links and portfolio. One page, no build step: everything is in `index.html`, pictures are in `img/`.
 
-- **Add a link:** copy an `<li>` in `index.html` and change the address and text. `data-glow` sets the figure's color while someone points at it: `purple`, `pink`, `red`, `green` or `tiktok`. Leave it off for the normal one.
+- **Add a link:** copy an `<li>` in `index.html` and change the address and text. `data-glow` sets the figure's color while someone points at it: `purple`, `pink`, `red`, `green`, `yellow` or `tiktok`. Leave it off for the normal one.
 - **Add a piece of art:** put a square picture on black in `img/art/`, then copy one of the `<a>` lines under "Art".
