@@ -84,8 +84,15 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 .art a:hover img { transform: scale(1.04); }
 .hint { margin: 0; color: var(--muted); font-size: 15px; }
 
-/* Games and programs, Music and Art share one spot, one tab at a time.
-   Without JavaScript the tabs stay hidden and all three show, one under the other. */
+/* One line of the poem per line. A line too long for a phone wraps with its
+   second half indented, so the line breaks still read as the poem's own. */
+.poem + .poem { margin-top: 48px; padding-top: 40px; border-top: 1px solid var(--rule); }
+.poem h3 { margin: 0 0 16px; font: 600 22px/1.25 var(--display); }
+.poem p { margin: 0; max-width: 42ch; line-height: 1.6; }
+.poem span { display: block; padding-left: 1.5em; text-indent: -1.5em; overflow-wrap: break-word; }
+
+/* Games and programs, Music, Art and Poems share one spot, one tab at a time.
+   Without JavaScript the tabs stay hidden and all four show, one under the other. */
 .tabs { display: flex; gap: 8px; margin: 0 0 24px; border-bottom: 1px solid var(--rule); }
 .tabs[hidden] { display: none; }
 .tabs button { padding: 10px 2px; margin: 0 14px -1px 0; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted);
@@ -105,6 +112,12 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
   .tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tabs { position: sticky; top: 0; z-index: 1; background: var(--bg); }
   .tabs button { font-size: 16px; margin-right: 10px; }
+  /* Four tabs on a narrow phone: a little smaller, and if they still don't fit, the last wraps to a second row. */
+  .tabs { flex-wrap: wrap; }
+}
+@media (max-width: 400px) {
+  .tabs { gap: 6px; }
+  .tabs button { font-size: 15px; margin-right: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
@@ -124,6 +137,7 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
       <button role="tab" id="tab-games" aria-controls="games">Games &amp; Programs</button>
       <button role="tab" id="tab-music" aria-controls="music">Music</button>
       <button role="tab" id="tab-art" aria-controls="art">Art</button>
+      <button role="tab" id="tab-poems" aria-controls="poems">Poems</button>
     </nav>
     <div class="work">
     <section id="games">
@@ -179,6 +193,29 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
         <a href="img/art/full-spectrum.webp"><img src="img/art/full-spectrum.webp" width="800" height="800" loading="lazy" alt="">Full-Spectrum</a>
       </div>
     </section>
+
+    <section id="poems">
+      <h2>Poems</h2>
+      <article class="poem">
+        <h3>The Sins of the Father</h3>
+        <p>
+          <span>The Sins of the Father shall not be absolved</span>
+          <span>The issues they caused will remain unsolved</span>
+          <span>His blood runs in rivers I never chose</span>
+          <span>And every dam that I build overflows</span>
+          <span>I carry his name but I won’t wear his face</span>
+          <span>I’ll burn what he built and salt the old place</span>
+          <span>But the ash on my hands is the same shade as his</span>
+          <span>And the fire I lit is the man that he is</span>
+          <span>Let the smoke take the house and the rot in its frame</span>
+          <span>I’ll build something new and I’ll give it my name</span>
+          <span>And if his ghost knocks when the new walls are done</span>
+          <span>I’ll answer the door as my own, not his son</span>
+          <span>The sins of the father won’t ever dissolve</span>
+          <span>But they’re his to answer, not mine to solve</span>
+        </p>
+      </article>
+    </section>
     </div>
 
     <section>
@@ -205,7 +242,7 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 </div>
 
 <script>
-// Tabs for Games & Programs, Music and Art. The address keeps the open one (#games, #music, #art),
+// Tabs for Games & Programs, Music, Art and Poems. The address keeps the open one (#games, #music, #art, #poems),
 // so a link straight to a tab opens it.
 {
   const tabs = [...document.querySelectorAll(".tabs [role=tab]")];
