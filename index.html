@@ -107,6 +107,31 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 .viewer figure { flex: 0 0 100%; margin: 0; padding: 8px 16px; scroll-snap-align: center; scroll-snap-stop: always; display: grid; min-width: 0; }
 .viewer figure img { width: 100%; height: 100%; object-fit: contain; }
 
+/* Tokens: a row of triangle swatches, one per color, that fans out of Full-Spectrum when the viewer opens.
+   The room glows in the color you're on, and switching colors glitches the picture over. */
+.viewer.tinted { grid-template-rows: auto minmax(0, 1fr) auto auto; }
+.viewer.tinted .strip { background: radial-gradient(closest-side, color-mix(in srgb, var(--tint) 28%, transparent), transparent); transition: background 0.4s; }
+.viewer .swatches { display: none; justify-content: center; gap: 6px; padding: 0 12px max(14px, env(safe-area-inset-bottom)); }
+.viewer.tinted .swatches { display: flex; }
+.viewer.tinted .bar + .strip + .bar { padding-bottom: 4px; }
+.viewer .swatches button { width: 40px; height: 40px; border: 0; border-radius: 0; margin: 0; transition: transform 0.2s, filter 0.2s;
+  animation: fan 0.5s backwards cubic-bezier(0.2, 0.9, 0.3, 1.2); animation-delay: calc(var(--i) * 40ms); }
+.viewer .swatches span { width: 26px; height: 22px; background: var(--c); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.viewer .swatches [aria-current="true"] { transform: scale(1.3) translateY(-3px); filter: drop-shadow(0 0 6px var(--c)) drop-shadow(0 0 12px var(--c)); }
+.viewer .swatches button:hover { filter: drop-shadow(0 0 5px var(--c)); }
+.viewer .swatches button:first-child span { background: conic-gradient(from 210deg at 50% 45%, #ff2a1a, #3bff2f, #2f63ff, #ff2a1a); }
+@keyframes fan { from { transform: translateX(calc((0 - var(--i)) * 46px)) scale(0.4); opacity: 0; } }
+.viewer img.glitch { animation: glitch 0.38s steps(1, end); }
+@keyframes glitch {
+  0% { transform: translateX(-10px); clip-path: inset(8% 0 62% 0); filter: drop-shadow(-6px 0 #ff2fe0) drop-shadow(6px 0 #1ff2ff); }
+  18% { transform: translateX(9px); clip-path: inset(46% 0 22% 0); }
+  36% { transform: translateX(-5px); clip-path: inset(24% 0 40% 0); filter: drop-shadow(5px 0 #ff2fe0) drop-shadow(-5px 0 #1ff2ff); }
+  54% { transform: translateX(3px); clip-path: inset(0); filter: drop-shadow(-3px 0 #ff2fe0) drop-shadow(3px 0 #1ff2ff); }
+  72% { transform: none; filter: drop-shadow(-1px 0 #ff2fe0) drop-shadow(1px 0 #1ff2ff); }
+  100% { transform: none; clip-path: none; filter: none; }
+}
+@media (prefers-reduced-motion: reduce) { .viewer .swatches button, .viewer img.glitch { animation: none; } }
+
 /* One line of the poem per line. On a narrow screen the script shrinks the text so every
    line fits on one row; only on a very small screen does a line still wrap, with its second half indented. */
 .poem + .poem { margin-top: 48px; padding-top: 40px; border-top: 1px solid var(--rule); }
@@ -212,13 +237,13 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
         <a href="img/art/vetting.webp"><img src="img/art/vetting.webp" width="800" height="800" loading="lazy" alt="">Vetting</a>
       </div>
       <div class="art tokens">
-        <a href="img/art/full-spectrum.webp" data-name="Full-Spectrum"><img src="img/art/full-spectrum.webp" width="800" height="800" loading="lazy" alt="">Full-Spectrum<small>Tap for all the colors</small></a>
-        <a href="img/art/red.webp" class="color"><img src="img/art/red.webp" width="800" height="800" loading="lazy" alt="">Red</a>
-        <a href="img/art/green.webp" class="color"><img src="img/art/green.webp" width="800" height="800" loading="lazy" alt="">Green</a>
-        <a href="img/art/blue.webp" class="color"><img src="img/art/blue.webp" width="800" height="800" loading="lazy" alt="">Blue</a>
-        <a href="img/art/yellow.webp" class="color"><img src="img/art/yellow.webp" width="800" height="800" loading="lazy" alt="">Yellow</a>
-        <a href="img/art/cyan.webp" class="color"><img src="img/art/cyan.webp" width="800" height="800" loading="lazy" alt="">Cyan</a>
-        <a href="img/art/magenta.webp" class="color"><img src="img/art/magenta.webp" width="800" height="800" loading="lazy" alt="">Magenta</a>
+        <a href="img/art/full-spectrum.webp" data-name="Full-Spectrum" data-tint="#b98cff"><img src="img/art/full-spectrum.webp" width="800" height="800" loading="lazy" alt="">Full-Spectrum<small>Tap for all the colors</small></a>
+        <a href="img/art/red.webp" class="color" data-tint="#ff3b2b"><img src="img/art/red.webp" width="800" height="800" loading="lazy" alt="">Red</a>
+        <a href="img/art/green.webp" class="color" data-tint="#3bff2f"><img src="img/art/green.webp" width="800" height="800" loading="lazy" alt="">Green</a>
+        <a href="img/art/blue.webp" class="color" data-tint="#2f63ff"><img src="img/art/blue.webp" width="800" height="800" loading="lazy" alt="">Blue</a>
+        <a href="img/art/yellow.webp" class="color" data-tint="#ffe81f"><img src="img/art/yellow.webp" width="800" height="800" loading="lazy" alt="">Yellow</a>
+        <a href="img/art/cyan.webp" class="color" data-tint="#1ff2ff"><img src="img/art/cyan.webp" width="800" height="800" loading="lazy" alt="">Cyan</a>
+        <a href="img/art/magenta.webp" class="color" data-tint="#ff2fe0"><img src="img/art/magenta.webp" width="800" height="800" loading="lazy" alt="">Magenta</a>
       </div>
     </section>
 
@@ -390,8 +415,10 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
   viewer.setAttribute("aria-label", "Art");
   viewer.innerHTML = `<div class="bar"><span class="count"></span><button class="close" aria-label="Close">&times;</button></div>
     <div class="strip"></div>
-    <div class="bar"><button class="prev" aria-label="Previous">&lsaquo;</button><b class="name"></b><button class="next" aria-label="Next">&rsaquo;</button></div>`;
+    <div class="bar"><button class="prev" aria-label="Previous">&lsaquo;</button><b class="name"></b><button class="next" aria-label="Next">&rsaquo;</button></div>
+    <div class="swatches" role="group" aria-label="Colors"></div>`;
   const strip = viewer.querySelector(".strip");
+  const swatches = viewer.querySelector(".swatches");
   const fill = (set) => {
     links = set;
     strip.replaceChildren(...set.map((a) => {
@@ -402,6 +429,25 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
       img.decoding = "async";
       fig.append(img);
       return fig;
+    }));
+    const tinted = set.every((a) => a.dataset.tint);
+    viewer.classList.toggle("tinted", tinted);
+    swatches.replaceChildren(...(tinted ? set : []).map((a, i) => {
+      const b = document.createElement("button");
+      b.setAttribute("aria-label", nameOf(a));
+      b.style.setProperty("--c", a.dataset.tint);
+      b.style.setProperty("--i", i);
+      b.append(document.createElement("span"));
+      // Jump straight to the color, with a glitch, rather than scrolling past the others.
+      b.addEventListener("click", () => {
+        if (i === at) return;
+        go(i);
+        const img = strip.children[i].firstChild;
+        img.classList.remove("glitch");
+        void img.offsetWidth;
+        img.classList.add("glitch");
+      });
+      return b;
     }));
   };
   document.body.append(viewer);
@@ -414,6 +460,8 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
     name.textContent = nameOf(links[i]);
     prev.disabled = i === 0;
     next.disabled = i === links.length - 1;
+    viewer.style.setProperty("--tint", links[i].dataset.tint ?? "transparent");
+    [...swatches.children].forEach((b, j) => b.setAttribute("aria-current", j === i));
     for (const j of [i - 1, i, i + 1]) {
       const img = strip.children[j]?.firstChild;
       if (img && !img.getAttribute("src")) img.src = img.dataset.src;
@@ -439,6 +487,7 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
     if (step) { e.preventDefault(); go(at + step, true); }
   });
   // The page behind stays still, and the phone's back gesture closes the viewer instead of leaving.
+  strip.addEventListener("animationend", (e) => e.target.classList.remove("glitch"));
   viewer.addEventListener("close", () => {
     document.documentElement.style.overflow = "";
     if (history.state?.viewer) history.back();
