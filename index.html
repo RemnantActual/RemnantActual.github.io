@@ -84,6 +84,24 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 .art a:hover img { transform: scale(1.04); }
 .hint { margin: 0; color: var(--muted); font-size: 15px; }
 
+/* Tapping a piece of art opens it full screen. Swipe or use the arrows to move through them all;
+   ×, Escape, a tap beside the picture or the phone's back gesture closes it. */
+.viewer { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(0, 0, 0, 0.95); color: var(--text); overflow: hidden; }
+.viewer::backdrop { background: rgba(0, 0, 0, 0.95); }
+.viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.viewer .bar { display: flex; align-items: center; gap: 12px; padding: max(8px, env(safe-area-inset-top)) 12px 8px; }
+.viewer .bar + .strip + .bar { padding: 8px 12px max(12px, env(safe-area-inset-bottom)); }
+.viewer .count { color: var(--muted); font-size: 15px; padding-left: 4px; }
+.viewer .name { flex: 1; text-align: center; font: 600 18px/1.2 var(--display); }
+.viewer button { width: 44px; height: 44px; flex: none; display: grid; place-items: center; margin-left: auto; background: none; border: 1px solid var(--rule); border-radius: 50%; color: var(--text); font-size: 26px; line-height: 1; cursor: pointer; }
+.viewer .bar + .strip + .bar button { margin: 0; }
+.viewer button:hover { border-color: var(--glow); }
+.viewer button:disabled { opacity: 0.3; cursor: default; border-color: var(--rule); }
+.viewer .strip { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior: contain; scrollbar-width: none; }
+.viewer .strip::-webkit-scrollbar { display: none; }
+.viewer figure { flex: 0 0 100%; margin: 0; padding: 8px 16px; scroll-snap-align: center; scroll-snap-stop: always; display: grid; min-width: 0; }
+.viewer figure img { width: 100%; height: 100%; object-fit: contain; }
+
 /* One line of the poem per line. On a narrow screen the script shrinks the text so every
    line fits on one row; only on a very small screen does a line still wrap, with its second half indented. */
 .poem + .poem { margin-top: 48px; padding-top: 40px; border-top: 1px solid var(--rule); }
@@ -174,7 +192,7 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 
     <section id="art">
       <h2>Art</h2>
-      <p class="hint">Logos, and the tier symbols and tokens I made for Outer Heaven. Tap one to see it larger.</p>
+      <p class="hint">Logos, and the tier symbols and tokens I made for Outer Heaven. Tap one to see it full screen, then swipe through the rest.</p>
       <div class="art logos">
         <a href="img/art/alien.webp"><img src="img/art/alien.webp" width="800" height="800" loading="lazy" alt="">Alien</a>
         <a href="img/art/phoenix.webp"><img src="img/art/phoenix.webp" width="800" height="800" loading="lazy" alt="">Phoenix</a>
@@ -353,6 +371,77 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
       player.scrollIntoView({ block: "nearest" });
     });
   }
+}
+
+// Art opens in a full-screen viewer instead of leaving the page. Opening one in a new tab still shows the file.
+{
+  const links = [...document.querySelectorAll("#art .art a")];
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const viewer = document.createElement("dialog");
+  viewer.className = "viewer";
+  viewer.setAttribute("aria-label", "Art");
+  viewer.innerHTML = `<div class="bar"><span class="count"></span><button class="close" aria-label="Close">&times;</button></div>
+    <div class="strip"></div>
+    <div class="bar"><button class="prev" aria-label="Previous">&lsaquo;</button><b class="name"></b><button class="next" aria-label="Next">&rsaquo;</button></div>`;
+  const strip = viewer.querySelector(".strip");
+  for (const a of links) {
+    const fig = document.createElement("figure");
+    const img = document.createElement("img");
+    img.alt = a.textContent.trim();
+    img.dataset.src = a.getAttribute("href");
+    img.decoding = "async";
+    fig.append(img);
+    strip.append(fig);
+  }
+  document.body.append(viewer);
+  const [count, name, prev, next] = [".count", ".name", ".prev", ".next"].map((q) => viewer.querySelector(q));
+  let at = 0;
+  // Pictures load only when they're on screen or next to it.
+  const label = (i) => {
+    at = i;
+    count.textContent = `${i + 1} / ${links.length}`;
+    name.textContent = links[i].textContent.trim();
+    prev.disabled = i === 0;
+    next.disabled = i === links.length - 1;
+    for (const j of [i - 1, i, i + 1]) {
+      const img = strip.children[j]?.firstChild;
+      if (img && !img.getAttribute("src")) img.src = img.dataset.src;
+    }
+  };
+  const go = (i, smooth) => {
+    i = Math.max(0, Math.min(links.length - 1, i));
+    strip.scrollTo({ left: i * strip.clientWidth, behavior: smooth && !still ? "smooth" : "auto" });
+    label(i);
+  };
+  strip.addEventListener("scroll", () => {
+    const i = Math.round(strip.scrollLeft / (strip.clientWidth || 1));
+    if (i !== at && i >= 0 && i < links.length) label(i);
+  }, { passive: true });
+  if (window.ResizeObserver) new ResizeObserver(() => viewer.open && go(at)).observe(strip);
+  prev.addEventListener("click", () => go(at - 1, true));
+  next.addEventListener("click", () => go(at + 1, true));
+  viewer.querySelector(".close").addEventListener("click", () => viewer.close());
+  // A tap beside the picture, not on it, closes the viewer.
+  strip.addEventListener("click", (e) => { if (e.target.tagName !== "IMG") viewer.close(); });
+  viewer.addEventListener("keydown", (e) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (step) { e.preventDefault(); go(at + step, true); }
+  });
+  // The page behind stays still, and the phone's back gesture closes the viewer instead of leaving.
+  viewer.addEventListener("close", () => {
+    document.documentElement.style.overflow = "";
+    if (history.state?.viewer) history.back();
+  });
+  addEventListener("popstate", () => { if (viewer.open) viewer.close(); });
+  // A browser too old for the viewer just opens the picture, as before.
+  if (typeof viewer.showModal === "function") links.forEach((a, i) => a.addEventListener("click", (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    document.documentElement.style.overflow = "hidden";
+    viewer.showModal();
+    go(i);
+    try { history.pushState({ viewer: true }, ""); } catch {}
+  }));
 }
 
 // Only where there's a pointer to hover with and the figure is in view beside the links.
