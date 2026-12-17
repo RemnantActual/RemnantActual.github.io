@@ -84,6 +84,17 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 .art a:hover img { transform: scale(1.04); }
 .hint { margin: 0; color: var(--muted); font-size: 15px; }
 
+/* Games and programs, Music and Art share one spot, one tab at a time.
+   Without JavaScript the tabs stay hidden and all three show, one under the other. */
+.tabs { display: flex; gap: 8px; margin: 0 0 24px; border-bottom: 1px solid var(--rule); }
+.tabs[hidden] { display: none; }
+.tabs button { padding: 10px 2px; margin: 0 14px -1px 0; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted);
+  font: 600 18px/1.2 var(--display); cursor: pointer; white-space: nowrap; }
+.tabs button:hover { color: var(--text); }
+.tabs button[aria-selected="true"] { color: var(--text); border-color: var(--glow); }
+.tabbed > section > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.work + section { margin-top: 64px; }
+
 @media (max-width: 820px) {
   .page { display: block; }
   .me { position: static; height: auto; max-height: none; }
@@ -92,6 +103,8 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
   main { padding: 48px 0 64px; }
   .tokens { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tabs { position: sticky; top: 0; z-index: 1; background: var(--bg); }
+  .tabs button { font-size: 16px; margin-right: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
@@ -107,7 +120,13 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
   <main>
     <!-- To add a link, copy an <li>. data-glow picks the figure's color:
          purple, pink, red, green, yellow, tiktok. Leave it off for the normal one. -->
-    <section>
+    <nav class="tabs" role="tablist" aria-label="My work" hidden>
+      <button role="tab" id="tab-games" aria-controls="games">Games &amp; Programs</button>
+      <button role="tab" id="tab-music" aria-controls="music">Music</button>
+      <button role="tab" id="tab-art" aria-controls="art">Art</button>
+    </nav>
+    <div class="work">
+    <section id="games">
       <h2>Games and programs</h2>
       <a class="feature" href="https://remnantactual.itch.io/the-long-hallway">
         <img src="img/long-hallway.webp" width="630" height="500" alt="">
@@ -134,7 +153,7 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
       </ul>
     </section>
 
-    <section>
+    <section id="art">
       <h2>Art</h2>
       <p class="hint">Logos, and the tier symbols and tokens I made for Outer Heaven. Tap one to see it larger.</p>
       <div class="art logos">
@@ -160,6 +179,7 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
         <a href="img/art/full-spectrum.webp"><img src="img/art/full-spectrum.webp" width="800" height="800" loading="lazy" alt="">Full-Spectrum</a>
       </div>
     </section>
+    </div>
 
     <section>
       <h2>The community</h2>
@@ -174,6 +194,7 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
       <ul class="links">
         <li><a href="https://discord.com/users/274332181768175617" data-glow="purple"><b>Discord</b><span class="at">remnant_actual</span></a></li>
         <li><a href="https://www.instagram.com/remnant_actual" data-glow="pink"><b>Instagram</b><span class="at">@remnant_actual</span></a></li>
+        <li><a href="https://www.instagram.com/wesley.d.memes" data-glow="pink"><b>Instagram, memes</b><span class="at">@wesley.d.memes</span></a></li>
         <li><a href="https://www.tiktok.com/@remnant.actual" data-glow="tiktok"><b>TikTok</b><span class="at">@remnant.actual</span></a></li>
         <li><a href="https://www.youtube.com/@wesleydmay" data-glow="red"><b>YouTube</b><span class="at">@wesleydmay</span></a></li>
         <li><a href="https://www.youtube.com/@Remnant_Actual" data-glow="red"><b>YouTube, gaming</b><span class="at">@Remnant_Actual</span></a></li>
@@ -184,6 +205,49 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 </div>
 
 <script>
+// Tabs for Games & Programs, Music and Art. The address keeps the open one (#games, #music, #art),
+// so a link straight to a tab opens it.
+{
+  const tabs = [...document.querySelectorAll(".tabs [role=tab]")];
+  const work = document.querySelector(".work");
+  work.classList.add("tabbed");
+  document.querySelector(".tabs").hidden = false;
+  for (const t of tabs) {
+    const panel = document.getElementById(t.getAttribute("aria-controls"));
+    panel.setAttribute("role", "tabpanel");
+    panel.setAttribute("aria-labelledby", t.id);
+  }
+  const show = (id, focus) => {
+    for (const t of tabs) {
+      const on = t.getAttribute("aria-controls") === id;
+      t.setAttribute("aria-selected", on);
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+      if (on && focus) t.focus();
+    }
+    // Leaving Music stops whatever was playing there.
+    if (id !== "music") document.querySelector("#music .player")?.dispatchEvent(new Event("stop"));
+  };
+  const fromHash = () => tabs.some((t) => `#${t.getAttribute("aria-controls")}` === location.hash) ? location.hash.slice(1) : "games";
+  show(fromHash());
+  addEventListener("hashchange", () => show(fromHash()));
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => {
+      const id = t.getAttribute("aria-controls");
+      history.replaceState(null, "", id === "games" ? location.pathname : `#${id}`);
+      show(id);
+    });
+    // Arrow keys move between tabs, as people expect from tabs.
+    t.addEventListener("keydown", (e) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!step) return;
+      const next = tabs[(i + step + tabs.length) % tabs.length];
+      history.replaceState(null, "", next.getAttribute("aria-controls") === "games" ? location.pathname : `#${next.getAttribute("aria-controls")}`);
+      show(next.getAttribute("aria-controls"), true);
+    });
+  });
+}
+
 // YouTube links under Music play on the page: press one to open the player there,
 // press it again to close it. Opening one in a new tab still goes to YouTube.
 {
@@ -196,6 +260,7 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
     player.replaceChildren();
     player.remove();
   };
+  player.addEventListener("stop", stop);
   for (const a of document.querySelectorAll("#music a[href*='youtube.com/']")) {
     const url = new URL(a.href);
     const id = url.searchParams.get("v"), list = url.searchParams.get("list");
