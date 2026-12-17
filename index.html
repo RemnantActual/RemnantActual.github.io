@@ -99,6 +99,11 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
   font: 600 18px/1.2 var(--display); cursor: pointer; white-space: nowrap; }
 .tabs button:hover { color: var(--text); }
 .tabs button[aria-selected="true"] { color: var(--text); border-color: var(--glow); }
+/* When the five tabs don't fit on one row, they sit 3 on top and 2 below, each row filling the width. */
+.tabs.two-rows { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; }
+.tabs.two-rows button { grid-column: span 2; margin: 0 0 -1px; padding: 10px 4px; text-align: center; white-space: normal; }
+.tabs.two-rows button:nth-child(n + 4) { grid-column: span 3; }
+.tabs.two-rows button:nth-child(-n + 3):not([aria-selected="true"]) { border-bottom-color: var(--rule); border-bottom-width: 1px; padding-bottom: 11px; }
 .tabbed > section > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .work + section { margin-top: 64px; }
 
@@ -112,8 +117,6 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
   .tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tabs { position: sticky; top: 0; z-index: 1; background: var(--bg); }
   .tabs button { font-size: 16px; margin-right: 10px; }
-  /* Five tabs on a phone: a little smaller, and the ones that don't fit wrap to a second row. */
-  .tabs { flex-wrap: wrap; }
 }
 @media (max-width: 400px) {
   .tabs { gap: 6px; }
@@ -255,6 +258,19 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
     panel.setAttribute("role", "tabpanel");
     panel.setAttribute("aria-labelledby", t.id);
   }
+  // If the tabs don't fit on one row, lay them out 3 on top and 2 below.
+  const bar = document.querySelector(".tabs");
+  const fit = () => {
+    bar.classList.remove("two-rows");
+    bar.style.flexWrap = "nowrap";
+    const tooWide = bar.scrollWidth > bar.clientWidth + 1;
+    bar.style.flexWrap = "";
+    bar.classList.toggle("two-rows", tooWide);
+  };
+  fit();
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(bar.parentElement);
+  else addEventListener("resize", fit);
+  document.fonts?.ready.then(fit);
   const show = (id, focus) => {
     for (const t of tabs) {
       const on = t.getAttribute("aria-controls") === id;
