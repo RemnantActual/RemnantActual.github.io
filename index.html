@@ -76,7 +76,12 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 .logos a { grid-column: span 2; }
 .logos a:nth-child(-n + 2) { grid-column: span 3; }
 .tiers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.tokens { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; }
+/* Only Full-Spectrum shows; the six colors open from it in the viewer.
+   A browser too old for the viewer shows them all, as before. */
+.tokens { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tokens .color { display: none; }
+.no-viewer .tokens .color { display: block; }
+.art small { display: block; font-size: 13px; color: var(--muted); }
 .art a { text-decoration: none; text-align: center; font-size: 14px; line-height: 1.3; color: var(--muted); }
 .art a:hover { color: var(--text); }
 .art img { width: 100%; height: auto; margin: 0 auto 8px; transition: transform 0.25s; }
@@ -132,7 +137,7 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
   .figure { width: min(100%, 400px); margin: 0 auto; }
   h1 { font-size: clamp(42px, 13vw, 64px); }
   main { padding: 48px 0 64px; }
-  .tokens { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tokens { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tabs { position: sticky; top: 0; z-index: 1; background: var(--bg); }
   .tabs button { font-size: 16px; margin-right: 10px; }
@@ -207,13 +212,13 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
         <a href="img/art/vetting.webp"><img src="img/art/vetting.webp" width="800" height="800" loading="lazy" alt="">Vetting</a>
       </div>
       <div class="art tokens">
-        <a href="img/art/red.webp"><img src="img/art/red.webp" width="800" height="800" loading="lazy" alt="">Red</a>
-        <a href="img/art/green.webp"><img src="img/art/green.webp" width="800" height="800" loading="lazy" alt="">Green</a>
-        <a href="img/art/blue.webp"><img src="img/art/blue.webp" width="800" height="800" loading="lazy" alt="">Blue</a>
-        <a href="img/art/yellow.webp"><img src="img/art/yellow.webp" width="800" height="800" loading="lazy" alt="">Yellow</a>
-        <a href="img/art/cyan.webp"><img src="img/art/cyan.webp" width="800" height="800" loading="lazy" alt="">Cyan</a>
-        <a href="img/art/magenta.webp"><img src="img/art/magenta.webp" width="800" height="800" loading="lazy" alt="">Magenta</a>
-        <a href="img/art/full-spectrum.webp"><img src="img/art/full-spectrum.webp" width="800" height="800" loading="lazy" alt="">Full-Spectrum</a>
+        <a href="img/art/full-spectrum.webp" data-name="Full-Spectrum"><img src="img/art/full-spectrum.webp" width="800" height="800" loading="lazy" alt="">Full-Spectrum<small>Tap for all the colors</small></a>
+        <a href="img/art/red.webp" class="color"><img src="img/art/red.webp" width="800" height="800" loading="lazy" alt="">Red</a>
+        <a href="img/art/green.webp" class="color"><img src="img/art/green.webp" width="800" height="800" loading="lazy" alt="">Green</a>
+        <a href="img/art/blue.webp" class="color"><img src="img/art/blue.webp" width="800" height="800" loading="lazy" alt="">Blue</a>
+        <a href="img/art/yellow.webp" class="color"><img src="img/art/yellow.webp" width="800" height="800" loading="lazy" alt="">Yellow</a>
+        <a href="img/art/cyan.webp" class="color"><img src="img/art/cyan.webp" width="800" height="800" loading="lazy" alt="">Cyan</a>
+        <a href="img/art/magenta.webp" class="color"><img src="img/art/magenta.webp" width="800" height="800" loading="lazy" alt="">Magenta</a>
       </div>
     </section>
 
@@ -375,7 +380,10 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 
 // Art opens in a full-screen viewer instead of leaving the page. Opening one in a new tab still shows the file.
 {
-  const links = [...document.querySelectorAll("#art .art a")];
+  // Logos and tier symbols swipe as one set; Full-Spectrum opens the token colors as their own set.
+  const groups = [[...document.querySelectorAll("#art .logos a, #art .tiers a")], [...document.querySelectorAll("#art .tokens a")]];
+  const nameOf = (a) => a.dataset.name ?? a.textContent.trim();
+  let links = [];
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const viewer = document.createElement("dialog");
   viewer.className = "viewer";
@@ -384,15 +392,18 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
     <div class="strip"></div>
     <div class="bar"><button class="prev" aria-label="Previous">&lsaquo;</button><b class="name"></b><button class="next" aria-label="Next">&rsaquo;</button></div>`;
   const strip = viewer.querySelector(".strip");
-  for (const a of links) {
-    const fig = document.createElement("figure");
-    const img = document.createElement("img");
-    img.alt = a.textContent.trim();
-    img.dataset.src = a.getAttribute("href");
-    img.decoding = "async";
-    fig.append(img);
-    strip.append(fig);
-  }
+  const fill = (set) => {
+    links = set;
+    strip.replaceChildren(...set.map((a) => {
+      const fig = document.createElement("figure");
+      const img = document.createElement("img");
+      img.alt = nameOf(a);
+      img.dataset.src = a.getAttribute("href");
+      img.decoding = "async";
+      fig.append(img);
+      return fig;
+    }));
+  };
   document.body.append(viewer);
   const [count, name, prev, next] = [".count", ".name", ".prev", ".next"].map((q) => viewer.querySelector(q));
   let at = 0;
@@ -400,7 +411,7 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
   const label = (i) => {
     at = i;
     count.textContent = `${i + 1} / ${links.length}`;
-    name.textContent = links[i].textContent.trim();
+    name.textContent = nameOf(links[i]);
     prev.disabled = i === 0;
     next.disabled = i === links.length - 1;
     for (const j of [i - 1, i, i + 1]) {
@@ -433,10 +444,12 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
     if (history.state?.viewer) history.back();
   });
   addEventListener("popstate", () => { if (viewer.open) viewer.close(); });
-  // A browser too old for the viewer just opens the picture, as before.
-  if (typeof viewer.showModal === "function") links.forEach((a, i) => a.addEventListener("click", (e) => {
+  // A browser too old for the viewer just opens the picture, as before, with every token showing.
+  if (typeof viewer.showModal !== "function") document.documentElement.classList.add("no-viewer");
+  if (typeof viewer.showModal === "function") for (const set of groups) set.forEach((a, i) => a.addEventListener("click", (e) => {
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
+    fill(set);
     document.documentElement.style.overflow = "hidden";
     viewer.showModal();
     go(i);
