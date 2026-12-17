@@ -55,6 +55,21 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 .feature b { font-size: 18px; font-weight: 600; }
 .feature small { display: block; font-size: 15px; color: var(--muted); }
 
+/* Songs play on the page. The triangle shows which links do that. */
+.player { aspect-ratio: 16 / 9; margin: 12px 0; background: #000; border: 1px solid var(--rule); }
+.player iframe { display: block; width: 100%; height: 100%; border: 0; }
+.player + .feature img, .player + .feature::before { display: none; }
+#music .feature { position: relative; }
+#music .feature::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; aspect-ratio: 16 / 9;
+  background: radial-gradient(circle, rgba(0, 0, 0, 0.75) 36px, transparent 37px); }
+#music .feature::after { content: ""; position: absolute; top: 0; left: 0; width: 100%; aspect-ratio: 16 / 9; background: #fff;
+  clip-path: polygon(calc(50% - 9px) calc(50% - 14px), calc(50% + 15px) 50%, calc(50% - 9px) calc(50% + 14px)); }
+#music .player + .feature::after { display: none; }
+#music .links a::before { content: ""; width: 12px; height: 14px; flex: none; background: var(--muted); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+#music .links b:has(+ .at) { flex: none; }
+#music .links a:hover::before { background: var(--glow); }
+#music .links a[aria-expanded="true"]::before { background: var(--glow); clip-path: none; height: 12px; }
+
 .art { display: grid; gap: 28px 20px; margin: 20px 0 0; }
 .art + .art { margin-top: 36px; }
 .logos { grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -104,7 +119,7 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
       </ul>
     </section>
 
-    <section>
+    <section id="music">
       <h2>Music</h2>
       <a class="feature" href="https://www.youtube.com/watch?v=QGieu6Uu1cI&amp;list=PLFDs3nHOFEso" data-glow="red">
         <img src="img/crumbling-thrones.webp" width="960" height="540" loading="lazy" alt="">
@@ -169,6 +184,43 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 </div>
 
 <script>
+// YouTube links under Music play on the page: press one to open the player there,
+// press it again to close it. Opening one in a new tab still goes to YouTube.
+{
+  const player = document.createElement("div");
+  player.className = "player";
+  let playing = null;
+  const stop = () => {
+    playing?.setAttribute("aria-expanded", "false");
+    playing = null;
+    player.replaceChildren();
+    player.remove();
+  };
+  for (const a of document.querySelectorAll("#music a[href*='youtube.com/']")) {
+    const url = new URL(a.href);
+    const id = url.searchParams.get("v"), list = url.searchParams.get("list");
+    if (!id && !list) continue;
+    a.setAttribute("aria-expanded", "false");
+    a.addEventListener("click", (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      const again = playing === a;
+      stop();
+      if (again) return;
+      const frame = document.createElement("iframe");
+      frame.title = a.querySelector("b").textContent;
+      frame.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+      frame.referrerPolicy = "strict-origin-when-cross-origin";
+      frame.src = `https://www.youtube-nocookie.com/embed/${id ?? "videoseries"}?autoplay=1&playsinline=1${list ? `&list=${list}` : ""}`;
+      player.append(frame);
+      if (a.matches(".feature")) a.before(player); else a.after(player);
+      a.setAttribute("aria-expanded", "true");
+      playing = a;
+      player.scrollIntoView({ block: "nearest" });
+    });
+  }
+}
+
 // Only where there's a pointer to hover with and the figure is in view beside the links.
 const GLOWS = { purple: "#b26bff", pink: "#ff6fa8", tiktok: "#4ff0e6", red: "#ff5a5a", green: "#62f04a", yellow: "#ffd21f" };
 if (matchMedia("(hover: hover) and (min-width: 821px)").matches) {
