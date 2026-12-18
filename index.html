@@ -86,7 +86,17 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 .links a:hover .at { color: var(--text); }
 .links img { width: 52px; height: 52px; object-fit: contain; flex: none; }
 
-.feature { display: block; text-decoration: none; margin-top: 12px; }
+.feature { display: block; text-decoration: none; margin-top: 16px; }
+/* The featured picture sits in HUD corner brackets that light up when you point at it. */
+.feature .shot { display: block; padding: 6px; --bc: rgba(169, 220, 255, 0.55);
+  background: linear-gradient(var(--bc), var(--bc)) 0 0 / 16px 1px, linear-gradient(var(--bc), var(--bc)) 0 0 / 1px 16px,
+    linear-gradient(var(--bc), var(--bc)) 100% 100% / 16px 1px, linear-gradient(var(--bc), var(--bc)) 100% 100% / 1px 16px;
+  background-repeat: no-repeat; }
+.feature:hover .shot, .feature:focus-visible .shot { --bc: var(--glow); }
+.feature .tag { display: block; margin-top: 10px; font: 12px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--glow); }
+.feature .tag::before { content: "// "; }
+@media (hover: hover) { .feature:hover img { animation: glitch 0.38s steps(1, end); } }
+#games .art-label:first-of-type, #music .art-label:first-of-type { margin-top: 20px; }
 .feature img { width: 100%; height: auto; border: 1px solid var(--rule); transition: border-color 0.2s; }
 .feature:hover img { border-color: var(--glow); }
 .feature p { margin: 12px 0 8px; }
@@ -96,7 +106,16 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 /* Songs play on the page. The triangle shows which links do that. */
 .player { aspect-ratio: 16 / 9; margin: 12px 0; background: #000; border: 1px solid var(--rule); }
 .player iframe { display: block; width: 100%; height: 100%; border: 0; }
-.player + .feature img, .player + .feature::before { display: none; }
+.player + .feature img, .player + .feature .shot, .player + .feature::before { display: none; }
+/* Tracks are numbered like a terminal readout, and the one playing says so. */
+.tracks { counter-reset: track; margin-top: 8px; }
+.tracks li { counter-increment: track; }
+.tracks a::after { content: counter(track, decimal-leading-zero); order: -2; flex: none; width: 2ch; font: 14px/1 var(--mono); color: var(--muted); }
+.tracks li:last-child a::after { content: "∞"; }
+.tracks a::before { order: -1; }
+.tracks a[aria-expanded="true"] { border-color: var(--glow); }
+.tracks a[aria-expanded="true"] b::after { content: " // playing"; font: 12px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--glow); }
+.tracks a[aria-expanded="true"] .at { display: none; }
 #music .feature { position: relative; }
 #music .feature::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; aspect-ratio: 16 / 9;
   background: radial-gradient(circle, rgba(0, 0, 0, 0.75) 36px, transparent 37px); }
@@ -192,7 +211,7 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 }
 /* Switching tabs glitches the new one in. */
 .work > section.glitch-in { animation: glitch 0.34s steps(1, end); will-change: transform, clip-path, filter; }
-@media (prefers-reduced-motion: reduce) { .card:hover img, #poems.reveal .poem h3, #poems.reveal .poem p > span, .art a:hover img, .viewer .swatches button, .viewer img.glitch, .work > section.glitch-in, h1.glitching, h1.glitching::before, h1.glitching::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .feature:hover img, .card:hover img, #poems.reveal .poem h3, #poems.reveal .poem p > span, .art a:hover img, .viewer .swatches button, .viewer img.glitch, .work > section.glitch-in, h1.glitching, h1.glitching::before, h1.glitching::after { animation: none; } }
 
 /* Community: each place is a see-through card with HUD brackets, a short line on what it is, and a tag. */
 #community .art-label { margin-top: 0; }
@@ -298,23 +317,27 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
     <div class="work">
     <section id="games">
       <h2>Games and programs</h2>
+      <h3 class="art-label">Featured</h3>
       <a class="feature" href="https://remnantactual.itch.io/the-long-hallway">
-        <img src="img/long-hallway.webp" width="630" height="500" alt="">
-        <p><b>The Long Hallway</b><small>One night shift. Four minutes. Again. Public beta on itch.io.</small></p>
+        <span class="shot"><img src="img/long-hallway.webp" width="630" height="500" alt=""></span>
+        <p><b>The Long Hallway</b><small>One night shift. Four minutes. Again. Public beta on itch.io.</small><span class="tag">Horror game · itch.io</span></p>
       </a>
-      <ul class="links">
-        <li><a href="https://remnantactual.github.io/ORIS/" data-glow="yellow"><img src="img/oris.webp" alt=""><span><b>ORIS Studio</b><small>Tactical-HUD videos of real places, made in your browser</small></span></a></li>
-        <li><a href="https://remnantactual.itch.io" data-glow="green"><span><b>Everything on itch.io</b><small>All my games and programs</small></span></a></li>
+      <h3 class="art-label">More</h3>
+      <ul class="cards">
+        <li><a class="card" href="https://remnantactual.github.io/ORIS/" data-glow="yellow"><img src="img/oris.webp" width="72" height="72" alt=""><span><b>ORIS Studio</b><small>Tactical-HUD videos of real places, made in your browser.</small><span class="tag">Web app</span></span><span class="go" aria-hidden="true">&gt;</span></a></li>
+        <li><a class="card" href="https://remnantactual.itch.io" data-glow="green"><span><b>Everything on itch.io</b><small>All my games and programs.</small><span class="tag">itch.io</span></span><span class="go" aria-hidden="true">&gt;</span></a></li>
       </ul>
     </section>
 
     <section id="music">
       <h2>Music</h2>
+      <h3 class="art-label">Featured track</h3>
       <a class="feature" href="https://www.youtube.com/watch?v=QGieu6Uu1cI&amp;list=PLFDs3nHOFEso" data-glow="red">
-        <img src="img/crumbling-thrones.webp" width="960" height="540" loading="lazy" alt="">
-        <p><b>The Crumbling Thrones</b><small>Original music, on YouTube</small></p>
+        <span class="shot"><img src="img/crumbling-thrones.webp" width="960" height="540" loading="lazy" alt=""></span>
+        <p><b>The Crumbling Thrones</b><small>Original music. Press to play it here.</small><span class="tag">Original music · YouTube</span></p>
       </a>
-      <ul class="links">
+      <h3 class="art-label">Tracks</h3>
+      <ul class="links tracks">
         <li><a href="https://www.youtube.com/watch?v=T710CSpcZmk&amp;list=PLFDs3nHOFEso" data-glow="red"><b>The Highest Seats</b></a></li>
         <li><a href="https://www.youtube.com/watch?v=QVFob4Kb1Q4&amp;list=PLFDs3nHOFEso" data-glow="red"><b>Headcount</b></a></li>
         <li><a href="https://www.youtube.com/watch?v=xruqfHdvJrk&amp;list=PLFDs3nHOFEso" data-glow="red"><b>Dead Drop</b></a></li>
