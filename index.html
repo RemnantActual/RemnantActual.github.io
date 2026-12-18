@@ -110,17 +110,20 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
    and the player sits in a soft haze of the thumbnail's colors. */
 .player { position: relative; z-index: 0; border-color: var(--glow); box-shadow: 0 0 16px -4px var(--glow); }
 .player::before { content: ""; position: absolute; inset: -8px; z-index: -1; background: var(--haze, var(--glow)); filter: blur(20px); opacity: 0.55; pointer-events: none; }
-/* Rainbow thumbnails (The Highest Seats, The Crumbling Thrones) make the glow cycle through every color.
-   Only the hue number moves, and only while one of those songs plays or is pointed at. */
-@property --hue { syntax: "<number>"; inherits: true; initial-value: 0; }
-:root { --spectrum: hsl(var(--hue) 95% 62%); }
-html.spectrum { animation: hue-cycle 6s linear infinite; }
-@keyframes hue-cycle { to { --hue: 360; } }
-.player.spectrum { --haze: linear-gradient(90deg, #ff3b3b, #ffd21f, #3bff6a, #38d8ee, #4a5cff, #c05cff, #ff3b9d, #ff3b3b, #ffd21f, #3bff6a, #38d8ee, #4a5cff, #c05cff, #ff3b9d, #ff3b3b) 0 0 / 200% 100%; }
-/* The rainbow slides sideways under the blur; the blur itself never animates, so the page can't jump. */
-.player.spectrum::before { animation: haze-slide 6s linear infinite; }
-@keyframes haze-slide { to { background-position: 100% 0; } }
-@media (prefers-reduced-motion: reduce) { html.spectrum, .player.spectrum::before { animation: none; } html.spectrum { --hue: 165; } }
+/* Rainbow thumbnails (The Highest Seats, The Crumbling Thrones) get a full-spectrum ring instead:
+   every color at once around the edge, turning slowly, with a soft haze of the same ring behind it.
+   Only the ring's angle animates, on the player alone, so nothing else on the page moves or re-lays out.
+   (It's a data-rainbow attribute, not a class: the class "spectrum" belongs to the Full-Spectrum art card.) */
+@property --ring-angle { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+.player[data-rainbow] { border-color: transparent; box-shadow: none; animation: ring-turn 9s linear infinite; }
+.player[data-rainbow]::before, .player[data-rainbow]::after {
+  background: conic-gradient(from var(--ring-angle), #ff3b3b, #ff9a1f, #ffd21f, #3bff6a, #38d8ee, #4a5cff, #c05cff, #ff3b9d, #ff3b3b); }
+.player[data-rainbow]::before { opacity: 0.7; }
+.player[data-rainbow]::after { content: ""; position: absolute; inset: -2px; padding: 2px; pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+@keyframes ring-turn { to { --ring-angle: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .player[data-rainbow] { animation: none; } }
 .player + .feature img, .player + .feature .shot, .player + .feature::before { display: none; }
 /* Tracks are numbered like a terminal readout, and the one playing says so. */
 .tracks { counter-reset: track; margin-top: 8px; }
@@ -349,13 +352,13 @@ html.spectrum { animation: hue-cycle 6s linear infinite; }
     <section id="music">
       <h2>Music</h2>
       <h3 class="art-label">Featured track</h3>
-      <a class="feature" href="https://www.youtube.com/watch?v=QGieu6Uu1cI&amp;list=PLFDs3nHOFEso" data-glow="tiktok" data-colors="#38eebb #ee385c #7a5cff" data-spectrum>
+      <a class="feature" href="https://www.youtube.com/watch?v=QGieu6Uu1cI&amp;list=PLFDs3nHOFEso" data-glow="tiktok" data-colors="#38eebb #ee385c #7a5cff">
         <span class="shot"><img src="img/crumbling-thrones.webp" width="960" height="540" loading="lazy" alt=""></span>
         <p><b>The Crumbling Thrones</b><small>Original music. Press to play it here.</small><span class="tag">Original music · YouTube</span></p>
       </a>
       <h3 class="art-label">Tracks</h3>
       <ul class="links tracks">
-        <li><a href="https://www.youtube.com/watch?v=T710CSpcZmk&amp;list=PLFDs3nHOFEso" data-glow="purple" data-colors="#b26bff #ee384c #ffd21f #38eeaa #38a8ee" data-spectrum><b>The Highest Seats</b></a></li>
+        <li><a href="https://www.youtube.com/watch?v=T710CSpcZmk&amp;list=PLFDs3nHOFEso" data-glow="purple" data-colors="#b26bff #ee384c #ffd21f #38eeaa #38a8ee"><b>The Highest Seats</b></a></li>
         <li><a href="https://www.youtube.com/watch?v=QVFob4Kb1Q4&amp;list=PLFDs3nHOFEso" data-glow="red" data-colors="#ff3b55 #f7a6be"><b>Headcount</b></a></li>
         <li><a href="https://www.youtube.com/watch?v=xruqfHdvJrk&amp;list=PLFDs3nHOFEso" data-glow="yellow" data-colors="#ffc23a #f5e287"><b>Dead Drop</b></a></li>
         <li><a href="https://www.youtube.com/watch?v=yDHiBwQyF28&amp;list=PLFDs3nHOFEso" data-glow="red" data-colors="#ff3a47 #ff7a5a"><b>Final Draft</b></a></li>
@@ -488,7 +491,13 @@ html.spectrum { animation: hue-cycle 6s linear infinite; }
   };
   const refit = () => { fit(); fitPoems(); };
   if (window.ResizeObserver) {
-    new ResizeObserver(refit).observe(bar.parentElement);
+    // Only a change of width can change how the tabs fit. A player opening makes the column taller,
+    // and re-laying out the tab bar for that would be wasted work on every song.
+    let barWidth = -1;
+    new ResizeObserver(([e]) => {
+      const w = Math.round(e.contentRect.width);
+      if (w !== barWidth) { barWidth = w; refit(); }
+    }).observe(bar.parentElement);
     // Also refit when a poem's own width changes, as when its tab opens or the phone turns.
     const widths = new WeakMap();
     const poemObserver = new ResizeObserver((entries) => {
@@ -507,7 +516,7 @@ html.spectrum { animation: hue-cycle 6s linear infinite; }
       t.setAttribute("aria-selected", on);
       t.tabIndex = on ? 0 : -1;
       document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
-      if (on && focus) t.focus();
+      if (on && focus) t.focus({ preventScroll: true });
     }
     fitPoems();
     if (id === "poems" && current !== null) {
@@ -582,20 +591,18 @@ html.spectrum { animation: hue-cycle 6s linear infinite; }
 {
   const player = document.createElement("div");
   player.className = "player";
-  // The page's colors cycle while a rainbow song plays or one is pointed at, and stop otherwise.
-  const spectrumOn = () => document.documentElement.classList.toggle("spectrum",
-    !!document.querySelector('#music a[data-spectrum][aria-expanded="true"], #music a[data-spectrum]:hover'));
-  for (const a of document.querySelectorAll("#music a[data-spectrum]"))
-    for (const ev of ["mouseenter", "mouseleave", "focus", "blur"]) a.addEventListener(ev, () => requestAnimationFrame(spectrumOn));
+  // The Highest Seats and The Crumbling Thrones have rainbow thumbnails, so their player gets the full-spectrum ring.
+  // Picked by YouTube video ID, or by title in case a link is ever swapped.
+  const RAINBOW_IDS = ["T710CSpcZmk", "QGieu6Uu1cI"];
+  const RAINBOW_TITLES = ["the highest seats", "the crumbling thrones"];
+  const isRainbow = (a) => !!a && (RAINBOW_IDS.includes(new URL(a.href).searchParams.get("v"))
+    || RAINBOW_TITLES.includes(a.querySelector("b")?.textContent.trim().toLowerCase()));
   let playing = null;
   const tint = (a) => {
     const colors = a?.dataset.colors?.split(" ") ?? [];
     const root = document.documentElement.style;
-    const spectrum = !!a && "spectrum" in a.dataset;
-    player.classList.toggle("spectrum", spectrum);
-    if (spectrum) root.setProperty("--rest", "var(--spectrum)");
-    else if (colors.length) root.setProperty("--rest", colors[0]); else root.removeProperty("--rest");
-    spectrumOn();
+    player.toggleAttribute("data-rainbow", isRainbow(a));
+    if (colors.length) root.setProperty("--rest", colors[0]); else root.removeProperty("--rest");
     if (colors.length) player.style.setProperty("--haze", `linear-gradient(110deg, ${(colors.length > 1 ? colors : [colors[0], colors[0]]).join(", ")})`);
     document.dispatchEvent(new Event("playingchange"));
   };
@@ -615,9 +622,17 @@ html.spectrum { animation: hue-cycle 6s linear infinite; }
     a.addEventListener("click", (e) => {
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
+      // Opening, closing or switching songs moves the player, which changes the height of what's above
+      // the link you pressed. Whatever changes, that link stays exactly where it was on screen:
+      // the page never scrolls to the player, and any shift from a player closing above is cancelled out.
+      const from = a.getBoundingClientRect().top;
+      const holdStill = (el) => {
+        const moved = el.getBoundingClientRect().top - from;
+        if (Math.abs(moved) >= 0.5) scrollBy({ top: moved, behavior: "instant" });
+      };
       const again = playing === a;
       stop();
-      if (again) return;
+      if (again) return holdStill(a);
       const frame = document.createElement("iframe");
       frame.title = a.querySelector("b").textContent;
       frame.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
@@ -628,7 +643,8 @@ html.spectrum { animation: hue-cycle 6s linear infinite; }
       a.setAttribute("aria-expanded", "true");
       playing = a;
       tint(a);
-      player.scrollIntoView({ block: "nearest" });
+      // The featured song's player takes the place of its picture, so that's what holds still there.
+      holdStill(a.matches(".feature") ? player : a);
     });
   }
 }
@@ -776,7 +792,7 @@ if (matchMedia("(hover: hover) and (min-width: 821px)").matches) {
     // The normal one stays underneath, so the fade never dips to black.
     for (const img of figure.querySelectorAll("[data-glow]")) img.classList.toggle("on", img.dataset.glow === name);
     // A song's own thumbnail color beats the figure's preset one; with nothing pointed at, the page falls back to --rest.
-    const color = !pointed ? "" : "spectrum" in a.dataset ? "var(--spectrum)" : a.dataset.colors?.split(" ")[0] ?? GLOWS[name];
+    const color = !pointed ? "" : a.dataset.colors?.split(" ")[0] ?? GLOWS[name];
     document.documentElement.style.setProperty("--glow", color ?? "");
   };
   for (const a of document.querySelectorAll("a[data-glow]")) {
