@@ -6,7 +6,7 @@
 <title>Remnant Actual</title>
 <meta name="description" content="Worldbuilder, Composer, Graphic Designer, MemeLord, Technomancer, and Hell's favorite plaything.">
 <meta property="og:title" content="Remnant Actual">
-<meta property="og:description" content="Games, music, logos and the places to find me.">
+<meta property="og:description" content="Games, music, art, poems, my community and the places to find me.">
 <meta property="og:image" content="https://remnantactual.github.io/img/share.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#000000">
@@ -20,7 +20,11 @@
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+/* Faint scanlines sit behind the whole page, so they show through the see-through art too.
+   They're a 1x3 tile on their own layer pinned to the screen: drawn once, never repainted while you scroll. */
+html { background: var(--bg); }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAADCAYAAABS3WWCAAAAEElEQVR42mNggIOVd/5zAgAHTgKOZ9L32wAAAABJRU5ErkJggg==) 0 0 / 1px 3px; image-rendering: pixelated; transform: translateZ(0); }
+body { margin: 0; background: none; color: var(--text); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; }
 img { display: block; }
@@ -34,6 +38,32 @@ img { display: block; }
 .figure img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.35s; }
 .figure img.on { opacity: 1; }
 h1 { margin: -56px 0 0; position: relative; font: 700 clamp(42px, 5.4vw, 68px)/0.95 var(--display); letter-spacing: -0.01em; }
+/* The name glitches when the page opens, every so often after that, and when you tap it:
+   magenta and cyan copies tear sideways over it for a moment, like the art viewer's color switch. */
+h1[data-text] { isolation: isolate; }
+h1::before, h1::after { content: attr(data-text); position: absolute; inset: 0; z-index: -1; opacity: 0; pointer-events: none; }
+h1.glitching::before, h1.glitching::after { will-change: transform, opacity, clip-path; }
+h1::before { color: #ff2fe0; }
+h1::after { color: #1ff2ff; }
+h1.glitching { animation: name-jolt 0.45s steps(1, end); }
+h1.glitching::before { animation: name-tear-a 0.45s steps(1, end); }
+h1.glitching::after { animation: name-tear-b 0.45s steps(1, end); }
+@keyframes name-jolt { 0% { transform: translateX(2px); } 30% { transform: translateX(-3px); } 60% { transform: translateX(1px); } 100% { transform: none; } }
+@keyframes name-tear-a {
+  0% { opacity: 1; transform: translateX(-7px); clip-path: inset(10% 0 58% 0); }
+  20% { opacity: 1; transform: translateX(5px); clip-path: inset(52% 0 20% 0); }
+  45% { opacity: 1; transform: translateX(-3px); clip-path: inset(30% 0 44% 0); }
+  70% { opacity: 0.8; transform: translateX(-2px); clip-path: inset(0); }
+  100% { opacity: 0; transform: none; clip-path: none; }
+}
+@keyframes name-tear-b {
+  0% { opacity: 1; transform: translateX(7px); clip-path: inset(62% 0 8% 0); }
+  20% { opacity: 1; transform: translateX(-6px); clip-path: inset(18% 0 56% 0); }
+  45% { opacity: 1; transform: translateX(4px); clip-path: inset(70% 0 4% 0); }
+  70% { opacity: 0.8; transform: translateX(2px); clip-path: inset(0); }
+  100% { opacity: 0; transform: none; clip-path: none; }
+}
+h1[data-text] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .bio { margin: 14px 0 0; max-width: 34ch; color: var(--muted); }
 
 main { padding: 72px 0 80px; }
@@ -130,7 +160,9 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
   72% { transform: none; filter: drop-shadow(-1px 0 #ff2fe0) drop-shadow(1px 0 #1ff2ff); }
   100% { transform: none; clip-path: none; filter: none; }
 }
-@media (prefers-reduced-motion: reduce) { .viewer .swatches button, .viewer img.glitch { animation: none; } }
+/* Switching tabs glitches the new one in. */
+.work > section.glitch-in { animation: glitch 0.34s steps(1, end); will-change: transform, clip-path, filter; }
+@media (prefers-reduced-motion: reduce) { .viewer .swatches button, .viewer img.glitch, .work > section.glitch-in, h1.glitching, h1.glitching::before, h1.glitching::after { animation: none; } }
 
 /* One line of the poem per line. On a narrow screen the script shrinks the text so every
    line fits on one row; only on a very small screen does a line still wrap, with its second half indented. */
@@ -164,7 +196,9 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
   main { padding: 48px 0 64px; }
   .tokens { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tabs { position: sticky; top: 0; z-index: 1; background: var(--bg); }
+  /* The tab bar stays at the top as you scroll, and the page shows faintly through it. */
+  .tabs { position: sticky; top: 0; z-index: 1; background: rgba(0, 0, 0, 0.62); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); transform: translateZ(0); }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .tabs { background: var(--bg); } }
   .tabs button { font-size: 16px; margin-right: 10px; }
 }
 @media (max-width: 400px) {
@@ -178,7 +212,7 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 <div class="page">
   <header class="me">
     <div class="figure" id="figure"><picture><source media="(prefers-reduced-motion: reduce)" srcset="img/me-neutral.webp"><img class="on" src="img/me-neutral-moving.webp" width="560" height="560" alt="A figure in a black helmet and gold-trimmed jacket, outlined in light"></picture></div>
-    <h1>Remnant Actual</h1>
+    <h1 data-text="Remnant Actual">Remnant Actual</h1>
     <p class="bio">Worldbuilder, Composer, Graphic Designer, MemeLord, Technomancer, and Hell's favorite plaything.</p>
   </header>
 
@@ -333,7 +367,10 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
   if (window.ResizeObserver) new ResizeObserver(refit).observe(bar.parentElement);
   else addEventListener("resize", refit);
   document.fonts?.ready.then(refit);
+  let current = null;
   const show = (id, focus) => {
+    const changed = current !== null && current !== id;
+    current = id;
     for (const t of tabs) {
       const on = t.getAttribute("aria-controls") === id;
       t.setAttribute("aria-selected", on);
@@ -342,11 +379,18 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
       if (on && focus) t.focus();
     }
     fitPoems();
+    if (changed) {
+      const panel = document.getElementById(id);
+      panel.classList.remove("glitch-in");
+      void panel.offsetWidth;
+      panel.classList.add("glitch-in");
+    }
     // Leaving Music stops whatever was playing there.
     if (id !== "music") document.querySelector("#music .player")?.dispatchEvent(new Event("stop"));
   };
   const fromHash = () => tabs.some((t) => `#${t.getAttribute("aria-controls")}` === location.hash) ? location.hash.slice(1) : "games";
   show(fromHash());
+  work.addEventListener("animationend", (e) => e.target.classList.remove("glitch-in"));
   addEventListener("hashchange", () => show(fromHash()));
   tabs.forEach((t, i) => {
     t.addEventListener("click", () => {
@@ -504,6 +548,26 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
     go(i);
     try { history.pushState({ viewer: true }, ""); } catch {}
   }));
+}
+
+// The name glitches as the page opens, then now and then (every 5 to 11 seconds) while the page is in view,
+// and whenever you tap it. Nothing moves for people who've asked their device for less motion.
+{
+  const name = document.querySelector("h1[data-text]");
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const glitch = () => {
+      name.classList.remove("glitching");
+      void name.offsetWidth;
+      name.classList.add("glitching");
+    };
+    name.addEventListener("animationend", (e) => { if (e.target === name) name.classList.remove("glitching"); });
+    name.addEventListener("click", glitch);
+    let timer = 0;
+    const again = () => { clearTimeout(timer); timer = setTimeout(() => { glitch(); again(); }, 5000 + Math.random() * 6000); };
+    document.addEventListener("visibilitychange", () => document.hidden ? clearTimeout(timer) : again());
+    setTimeout(glitch, 500);
+    again();
+  }
 }
 
 // Only where there's a pointer to hover with and the figure is in view beside the links.
