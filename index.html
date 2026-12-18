@@ -585,18 +585,20 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
   }
 }
 
+// The Highest Seats and The Crumbling Thrones have rainbow thumbnails, so they glow in every color at once:
+// their player gets the full-spectrum ring and the figure gets its rainbow outline (img/me-spectrum).
+// Picked by YouTube video ID, or by title in case a link is ever swapped.
+const RAINBOW_IDS = ["T710CSpcZmk", "QGieu6Uu1cI"];
+const RAINBOW_TITLES = ["the highest seats", "the crumbling thrones"];
+const isRainbow = (a) => !!a?.href && (RAINBOW_IDS.includes(new URL(a.href).searchParams.get("v"))
+  || RAINBOW_TITLES.includes(a.querySelector("b")?.textContent.trim().toLowerCase()));
+
 // YouTube links under Music play on the page: press one to open the player there,
 // press it again to close it. Opening one in a new tab still goes to YouTube.
 // The page glows in the playing song's thumbnail colors (data-colors, main color first) until it stops.
 {
   const player = document.createElement("div");
   player.className = "player";
-  // The Highest Seats and The Crumbling Thrones have rainbow thumbnails, so their player gets the full-spectrum ring.
-  // Picked by YouTube video ID, or by title in case a link is ever swapped.
-  const RAINBOW_IDS = ["T710CSpcZmk", "QGieu6Uu1cI"];
-  const RAINBOW_TITLES = ["the highest seats", "the crumbling thrones"];
-  const isRainbow = (a) => !!a && (RAINBOW_IDS.includes(new URL(a.href).searchParams.get("v"))
-    || RAINBOW_TITLES.includes(a.querySelector("b")?.textContent.trim().toLowerCase()));
   let playing = null;
   const tint = (a) => {
     const colors = a?.dataset.colors?.split(" ") ?? [];
@@ -779,7 +781,7 @@ const GLOWS = { purple: "#b26bff", pink: "#ff6fa8", tiktok: "#4ff0e6", red: "#ff
 if (matchMedia("(hover: hover) and (min-width: 821px)").matches) {
   const figure = document.getElementById("figure");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  for (const name of Object.keys(GLOWS)) {
+  for (const name of [...Object.keys(GLOWS), "spectrum"]) {
     const img = new Image();
     img.src = `img/me-${name}${still ? "" : "-moving"}.webp`;
     img.alt = ""; img.dataset.glow = name;
@@ -788,7 +790,7 @@ if (matchMedia("(hover: hover) and (min-width: 821px)").matches) {
   // With nothing pointed at, the figure rests on the playing song's glow, or the normal one.
   const glow = (a, pointed) => {
     a ??= document.querySelector('#music a[aria-expanded="true"]');
-    const name = a?.dataset.glow;
+    const name = isRainbow(a) ? "spectrum" : a?.dataset.glow;
     // The normal one stays underneath, so the fade never dips to black.
     for (const img of figure.querySelectorAll("[data-glow]")) img.classList.toggle("on", img.dataset.glow === name);
     // A song's own thumbnail color beats the figure's preset one; with nothing pointed at, the page falls back to --rest.
