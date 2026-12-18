@@ -192,7 +192,28 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 }
 /* Switching tabs glitches the new one in. */
 .work > section.glitch-in { animation: glitch 0.34s steps(1, end); will-change: transform, clip-path, filter; }
-@media (prefers-reduced-motion: reduce) { #poems.reveal .poem h3, #poems.reveal .poem p > span, .art a:hover img, .viewer .swatches button, .viewer img.glitch, .work > section.glitch-in, h1.glitching, h1.glitching::before, h1.glitching::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .card:hover img, #poems.reveal .poem h3, #poems.reveal .poem p > span, .art a:hover img, .viewer .swatches button, .viewer img.glitch, .work > section.glitch-in, h1.glitching, h1.glitching::before, h1.glitching::after { animation: none; } }
+
+/* Community: each place is a see-through card with HUD brackets, a short line on what it is, and a tag. */
+#community .art-label { margin-top: 0; }
+.cards { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 16px; }
+.card { position: relative; display: flex; align-items: center; gap: 18px; padding: 18px 16px; text-decoration: none; background: rgba(169, 220, 255, 0.035); border: 1px solid var(--rule); transition: border-color 0.2s; }
+.card::before, .card::after { content: ""; position: absolute; width: 14px; height: 14px; border: 0 solid rgba(169, 220, 255, 0.55); pointer-events: none; transition: transform 0.2s, border-color 0.2s; }
+.card::before { top: -5px; left: -5px; border-width: 1px 0 0 1px; }
+.card::after { right: -5px; bottom: -5px; border-width: 0 1px 1px 0; }
+.card:hover, .card:focus-visible { border-color: var(--glow); }
+.card:hover::before, .card:focus-visible::before { transform: translate(3px, 3px); border-color: var(--glow); }
+.card:hover::after, .card:focus-visible::after { transform: translate(-3px, -3px); border-color: var(--glow); }
+.card img { width: 72px; height: 72px; object-fit: contain; flex: none; }
+.card b { display: block; font: 600 22px/1.2 var(--display); }
+.card small { display: block; margin-top: 4px; font-size: 15px; line-height: 1.45; color: var(--muted); }
+.card .tag { display: block; margin-top: 10px; font: 12px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--glow); }
+.card .tag::before { content: "// "; }
+.card .go { margin-left: auto; flex: none; font: 22px/1 var(--mono); color: var(--muted); transition: transform 0.2s, color 0.2s; }
+.card:hover .go { transform: translateX(4px); color: var(--text); }
+/* With a mouse, pointing at a card glitches its picture once. */
+@media (hover: hover) { .card:hover img { animation: glitch 0.38s steps(1, end); } }
+@media (max-width: 400px) { .card { gap: 14px; padding: 16px 12px; } .card img { width: 56px; height: 56px; } }
 
 /* One line of the poem per row, always: lines never wrap, and on a narrow screen the script
    measures each line in the real font and shrinks the text until the longest one fits. */
@@ -359,9 +380,10 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 
     <section id="community">
       <h2>The community</h2>
-      <ul class="links">
-        <li><a href="https://remnantactual.github.io/CCN/"><img src="img/outer-heaven.webp" alt=""><span><b>Outer Heaven</b><small>My worldbuilding Discord server</small></span></a></li>
-        <li><a href="https://remnantactual.github.io/MessageBoard/"><img src="img/art/uplink.webp" alt=""><span><b>Message board</b><small>Server notices and the Song of the Day</small></span></a></li>
+      <h3 class="art-label">The community</h3>
+      <ul class="cards">
+        <li><a class="card" href="https://remnantactual.github.io/CCN/"><img src="img/outer-heaven.webp" width="72" height="72" alt=""><span><b>Outer Heaven</b><small>My Discord server, where we build one connected world together. Members are ranked in four tiers, from Vetting to the All-Knowing Council.</small><span class="tag">Discord server</span></span><span class="go" aria-hidden="true">&gt;</span></a></li>
+        <li><a class="card" href="https://remnantactual.github.io/MessageBoard/"><img src="img/art/uplink.webp" width="72" height="72" alt=""><span><b>Message board</b><small>Server notices, current projects and the Song of the Day.</small><span class="tag">Web page</span></span><span class="go" aria-hidden="true">&gt;</span></a></li>
       </ul>
     </section>
     </div>
