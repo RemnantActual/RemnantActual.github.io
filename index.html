@@ -144,6 +144,20 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 #music .links b:has(+ .at) { flex: none; }
 #music .links a:hover::before { background: var(--glow); }
 #music .links a[aria-expanded="true"]::before { background: var(--glow); clip-path: none; height: 12px; }
+/* While a rainbow song is pointed at, or plays with nothing else pointed at, the small accents go full spectrum too:
+   text and lines take the rainbow, the same colors as the player's ring. Colors only: nothing changes size. */
+:root { --rainbow: linear-gradient(90deg, #ff3b3b, #ff9a1f, #ffd21f, #3bff6a, #38d8ee, #4a5cff, #c05cff, #ff3b9d); }
+html.rainbow-glow .bio::before, html.rainbow-glow #music .feature .tag, html.rainbow-glow #music .art-label::before,
+html.rainbow-glow .tracks a[aria-expanded="true"] b::after {
+  background: var(--rainbow); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* The tag is as wide as the column, so its rainbow is sized to its text (about 17em) and repeats past that. */
+html.rainbow-glow #music .feature .tag { background-size: 17em 100%; }
+html.rainbow-glow .tabs button[aria-selected="true"], html.rainbow-glow .tracks a[aria-expanded="true"],
+html.rainbow-glow #music .links a:hover, html.rainbow-glow #music .feature:hover img { border-image: var(--rainbow) 1; }
+html.rainbow-glow #music .links a:hover::before, html.rainbow-glow #music .links a[aria-expanded="true"]::before { background: var(--rainbow); }
+html.rainbow-glow #music .feature:hover .shot, html.rainbow-glow #music .feature:focus-visible .shot {
+  background: linear-gradient(90deg, #ff3b3b, #ffd21f) 0 0 / 16px 1px no-repeat, linear-gradient(#ff3b3b, #ffd21f) 0 0 / 1px 16px no-repeat,
+    linear-gradient(90deg, #4a5cff, #c05cff) 100% 100% / 16px 1px no-repeat, linear-gradient(#4a5cff, #c05cff) 100% 100% / 1px 16px no-repeat; }
 
 .art { display: grid; gap: 20px 16px; margin: 16px 0 0; }
 /* Each group gets a terminal-style label with a rule running out to the edge. */
@@ -592,6 +606,8 @@ const RAINBOW_IDS = ["T710CSpcZmk", "QGieu6Uu1cI"];
 const RAINBOW_TITLES = ["the highest seats", "the crumbling thrones"];
 const isRainbow = (a) => !!a?.href && (RAINBOW_IDS.includes(new URL(a.href).searchParams.get("v"))
   || RAINBOW_TITLES.includes(a.querySelector("b")?.textContent.trim().toLowerCase()));
+// Turns the rainbow accents on or off (the html.rainbow-glow rules in the style sheet).
+const rainbowGlow = (on) => document.documentElement.classList.toggle("rainbow-glow", on);
 
 // YouTube links under Music play on the page: press one to open the player there,
 // press it again to close it. Opening one in a new tab still goes to YouTube.
@@ -604,6 +620,7 @@ const isRainbow = (a) => !!a?.href && (RAINBOW_IDS.includes(new URL(a.href).sear
     const colors = a?.dataset.colors?.split(" ") ?? [];
     const root = document.documentElement.style;
     player.toggleAttribute("data-rainbow", isRainbow(a));
+    rainbowGlow(isRainbow(a));
     if (colors.length) root.setProperty("--rest", colors[0]); else root.removeProperty("--rest");
     if (colors.length) player.style.setProperty("--haze", `linear-gradient(110deg, ${(colors.length > 1 ? colors : [colors[0], colors[0]]).join(", ")})`);
     document.dispatchEvent(new Event("playingchange"));
@@ -791,6 +808,8 @@ if (matchMedia("(hover: hover) and (min-width: 821px)").matches) {
   const glow = (a, pointed) => {
     a ??= document.querySelector('#music a[aria-expanded="true"]');
     const name = isRainbow(a) ? "spectrum" : a?.dataset.glow;
+    // The link pointed at decides the accents; with none, the playing song does.
+    rainbowGlow(isRainbow(a));
     // The normal one stays underneath, so the fade never dips to black.
     for (const img of figure.querySelectorAll("[data-glow]")) img.classList.toggle("on", img.dataset.glow === name);
     // A song's own thumbnail color beats the figure's preset one; with nothing pointed at, the page falls back to --rest.
