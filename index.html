@@ -116,9 +116,10 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 :root { --spectrum: hsl(var(--hue) 95% 62%); }
 html.spectrum { animation: hue-cycle 6s linear infinite; }
 @keyframes hue-cycle { to { --hue: 360; } }
-.player.spectrum { --haze: linear-gradient(110deg, #ff3b3b, #ffd21f, #3bff6a, #38d8ee, #4a5cff, #c05cff, #ff3b9d); }
-.player.spectrum::before { animation: haze-spin 6s linear infinite; }
-@keyframes haze-spin { to { filter: blur(20px) hue-rotate(360deg); } }
+.player.spectrum { --haze: linear-gradient(90deg, #ff3b3b, #ffd21f, #3bff6a, #38d8ee, #4a5cff, #c05cff, #ff3b9d, #ff3b3b, #ffd21f, #3bff6a, #38d8ee, #4a5cff, #c05cff, #ff3b9d, #ff3b3b) 0 0 / 200% 100%; }
+/* The rainbow slides sideways under the blur; the blur itself never animates, so the page can't jump. */
+.player.spectrum::before { animation: haze-slide 6s linear infinite; }
+@keyframes haze-slide { to { background-position: 100% 0; } }
 @media (prefers-reduced-motion: reduce) { html.spectrum, .player.spectrum::before { animation: none; } html.spectrum { --hue: 165; } }
 .player + .feature img, .player + .feature .shot, .player + .feature::before { display: none; }
 /* Tracks are numbered like a terminal readout, and the one playing says so. */
