@@ -110,6 +110,16 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
    and the player sits in a soft haze of the thumbnail's colors. */
 .player { position: relative; z-index: 0; border-color: var(--glow); box-shadow: 0 0 16px -4px var(--glow); }
 .player::before { content: ""; position: absolute; inset: -8px; z-index: -1; background: var(--haze, var(--glow)); filter: blur(20px); opacity: 0.55; pointer-events: none; }
+/* Rainbow thumbnails (The Highest Seats, The Crumbling Thrones) make the glow cycle through every color.
+   Only the hue number moves, and only while one of those songs plays or is pointed at. */
+@property --hue { syntax: "<number>"; inherits: true; initial-value: 0; }
+:root { --spectrum: hsl(var(--hue) 95% 62%); }
+html.spectrum { animation: hue-cycle 6s linear infinite; }
+@keyframes hue-cycle { to { --hue: 360; } }
+.player.spectrum { --haze: linear-gradient(110deg, #ff3b3b, #ffd21f, #3bff6a, #38d8ee, #4a5cff, #c05cff, #ff3b9d); }
+.player.spectrum::before { animation: haze-spin 6s linear infinite; }
+@keyframes haze-spin { to { filter: blur(20px) hue-rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { html.spectrum, .player.spectrum::before { animation: none; } html.spectrum { --hue: 165; } }
 .player + .feature img, .player + .feature .shot, .player + .feature::before { display: none; }
 /* Tracks are numbered like a terminal readout, and the one playing says so. */
 .tracks { counter-reset: track; margin-top: 8px; }
@@ -338,13 +348,13 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
     <section id="music">
       <h2>Music</h2>
       <h3 class="art-label">Featured track</h3>
-      <a class="feature" href="https://www.youtube.com/watch?v=QGieu6Uu1cI&amp;list=PLFDs3nHOFEso" data-glow="tiktok" data-colors="#38eebb #ee385c #7a5cff">
+      <a class="feature" href="https://www.youtube.com/watch?v=QGieu6Uu1cI&amp;list=PLFDs3nHOFEso" data-glow="tiktok" data-colors="#38eebb #ee385c #7a5cff" data-spectrum>
         <span class="shot"><img src="img/crumbling-thrones.webp" width="960" height="540" loading="lazy" alt=""></span>
         <p><b>The Crumbling Thrones</b><small>Original music. Press to play it here.</small><span class="tag">Original music · YouTube</span></p>
       </a>
       <h3 class="art-label">Tracks</h3>
       <ul class="links tracks">
-        <li><a href="https://www.youtube.com/watch?v=T710CSpcZmk&amp;list=PLFDs3nHOFEso" data-glow="purple" data-colors="#b26bff #ee384c #ffd21f #38eeaa #38a8ee"><b>The Highest Seats</b></a></li>
+        <li><a href="https://www.youtube.com/watch?v=T710CSpcZmk&amp;list=PLFDs3nHOFEso" data-glow="purple" data-colors="#b26bff #ee384c #ffd21f #38eeaa #38a8ee" data-spectrum><b>The Highest Seats</b></a></li>
         <li><a href="https://www.youtube.com/watch?v=QVFob4Kb1Q4&amp;list=PLFDs3nHOFEso" data-glow="red" data-colors="#ff3b55 #f7a6be"><b>Headcount</b></a></li>
         <li><a href="https://www.youtube.com/watch?v=xruqfHdvJrk&amp;list=PLFDs3nHOFEso" data-glow="yellow" data-colors="#ffc23a #f5e287"><b>Dead Drop</b></a></li>
         <li><a href="https://www.youtube.com/watch?v=yDHiBwQyF28&amp;list=PLFDs3nHOFEso" data-glow="red" data-colors="#ff3a47 #ff7a5a"><b>Final Draft</b></a></li>
@@ -571,11 +581,20 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 {
   const player = document.createElement("div");
   player.className = "player";
+  // The page's colors cycle while a rainbow song plays or one is pointed at, and stop otherwise.
+  const spectrumOn = () => document.documentElement.classList.toggle("spectrum",
+    !!document.querySelector('#music a[data-spectrum][aria-expanded="true"], #music a[data-spectrum]:hover'));
+  for (const a of document.querySelectorAll("#music a[data-spectrum]"))
+    for (const ev of ["mouseenter", "mouseleave", "focus", "blur"]) a.addEventListener(ev, () => requestAnimationFrame(spectrumOn));
   let playing = null;
   const tint = (a) => {
     const colors = a?.dataset.colors?.split(" ") ?? [];
     const root = document.documentElement.style;
-    if (colors.length) root.setProperty("--rest", colors[0]); else root.removeProperty("--rest");
+    const spectrum = !!a && "spectrum" in a.dataset;
+    player.classList.toggle("spectrum", spectrum);
+    if (spectrum) root.setProperty("--rest", "var(--spectrum)");
+    else if (colors.length) root.setProperty("--rest", colors[0]); else root.removeProperty("--rest");
+    spectrumOn();
     if (colors.length) player.style.setProperty("--haze", `linear-gradient(110deg, ${(colors.length > 1 ? colors : [colors[0], colors[0]]).join(", ")})`);
     document.dispatchEvent(new Event("playingchange"));
   };
@@ -756,7 +775,7 @@ if (matchMedia("(hover: hover) and (min-width: 821px)").matches) {
     // The normal one stays underneath, so the fade never dips to black.
     for (const img of figure.querySelectorAll("[data-glow]")) img.classList.toggle("on", img.dataset.glow === name);
     // A song's own thumbnail color beats the figure's preset one; with nothing pointed at, the page falls back to --rest.
-    const color = pointed ? a.dataset.colors?.split(" ")[0] ?? GLOWS[name] : "";
+    const color = !pointed ? "" : "spectrum" in a.dataset ? "var(--spectrum)" : a.dataset.colors?.split(" ")[0] ?? GLOWS[name];
     document.documentElement.style.setProperty("--glow", color ?? "");
   };
   for (const a of document.querySelectorAll("a[data-glow]")) {
