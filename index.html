@@ -108,23 +108,44 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 #music .links a:hover::before { background: var(--glow); }
 #music .links a[aria-expanded="true"]::before { background: var(--glow); clip-path: none; height: 12px; }
 
-.art { display: grid; gap: 28px 20px; margin: 20px 0 0; }
-.art + .art { margin-top: 36px; }
+.art { display: grid; gap: 20px 16px; margin: 16px 0 0; }
+/* Each group gets a terminal-style label with a rule running out to the edge. */
+.art-label { display: flex; align-items: center; gap: 10px; margin: 36px 0 0; font: 13px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.hint + .art-label { margin-top: 24px; }
+.art-label::before { content: "//"; color: var(--glow); letter-spacing: 0; }
+.art-label::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
 .logos { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .logos a { grid-column: span 2; }
 .logos a:nth-child(-n + 2) { grid-column: span 3; }
 .tiers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 /* Only Full-Spectrum shows; the six colors open from it in the viewer.
    A browser too old for the viewer shows them all, as before. */
-.tokens { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* Full-Spectrum is a wide card with the six colors as little triangles, which spread when you point at it. */
+.tokens { display: block; }
 .tokens .color { display: none; }
+.tokens a:first-child { display: flex; align-items: center; gap: 20px; max-width: 460px; text-align: left; padding: 14px 18px 14px 10px; }
+.tokens a:first-child img { width: 132px; flex: none; margin: 0; }
+.tokens .title { display: block; font: 600 22px/1.2 var(--display); color: var(--text); }
+.spectrum { display: flex; gap: 6px; margin: 10px 0 8px; }
+.spectrum i { width: 16px; height: 13px; background: var(--c); clip-path: polygon(0 0, 100% 0, 50% 100%); transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+.tokens a:hover .spectrum i { transform: translateX(calc(var(--i) * 4px)); }
+.no-viewer .tokens { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.no-viewer .tokens a:first-child { grid-column: 1 / -1; }
 .no-viewer .tokens .color { display: block; }
 .art small { display: block; font-size: 13px; color: var(--muted); }
-.art a { text-decoration: none; text-align: center; font: 14px/1.3 var(--mono); color: var(--muted); }
+.art a { position: relative; padding: 12px 8px 10px; text-decoration: none; text-align: center; font: 14px/1.3 var(--mono); color: var(--muted); }
+/* HUD brackets on two corners of every piece. Pointing at one pulls them in and lights them up. */
+.art a::before, .art a::after { content: ""; position: absolute; width: 14px; height: 14px; border: 0 solid rgba(169, 220, 255, 0.3); pointer-events: none; transition: transform 0.2s, border-color 0.2s; }
+.art a::before { top: 0; left: 0; border-width: 1px 0 0 1px; }
+.art a::after { right: 0; bottom: 0; border-width: 0 1px 1px 0; }
+.art a:hover::before, .art a:focus-visible::before { transform: translate(4px, 4px); border-color: var(--glow); }
+.art a:hover::after, .art a:focus-visible::after { transform: translate(-4px, -4px); border-color: var(--glow); }
 .art a:hover { color: var(--text); }
 .art img { width: 100%; height: auto; margin: 0 auto 8px; transition: transform 0.25s; }
 .logos img { width: min(100%, 190px); }
 .art a:hover img { transform: scale(1.04); }
+/* With a mouse, pointing at a piece glitches it once. */
+@media (hover: hover) { .art a:hover img { animation: glitch 0.38s steps(1, end); } }
 .hint { margin: 0; color: var(--muted); font-size: 15px; }
 .art small { font-family: var(--mono); }
 
@@ -171,7 +192,7 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 }
 /* Switching tabs glitches the new one in. */
 .work > section.glitch-in { animation: glitch 0.34s steps(1, end); will-change: transform, clip-path, filter; }
-@media (prefers-reduced-motion: reduce) { .viewer .swatches button, .viewer img.glitch, .work > section.glitch-in, h1.glitching, h1.glitching::before, h1.glitching::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .art a:hover img, .viewer .swatches button, .viewer img.glitch, .work > section.glitch-in, h1.glitching, h1.glitching::before, h1.glitching::after { animation: none; } }
 
 /* One line of the poem per line. On a narrow screen the script shrinks the text so every
    line fits on one row; only on a very small screen does a line still wrap, with its second half indented. */
@@ -203,7 +224,8 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
   .figure { width: min(100%, 400px); margin: 0 auto; }
   h1 { font-size: clamp(42px, 13vw, 64px); }
   main { padding: 48px 0 64px; }
-  .tokens { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .no-viewer .tokens { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tokens a:first-child img { width: 112px; }
   .tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* The tab bar stays at the top as you scroll, and the page shows faintly through it. */
   .tabs { position: sticky; top: 0; z-index: 1; background: rgba(0, 0, 0, 0.62); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); transform: translateZ(0); }
@@ -266,6 +288,7 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
     <section id="art">
       <h2>Art</h2>
       <p class="hint">Logos, and the tier symbols and tokens I made for Outer Heaven. Tap one to see it full screen, then swipe through the rest.</p>
+      <h3 class="art-label">Logos</h3>
       <div class="art logos">
         <a href="img/art/alien.webp"><img src="img/art/alien.webp" width="800" height="800" loading="lazy" alt="">Alien</a>
         <a href="img/art/phoenix.webp"><img src="img/art/phoenix.webp" width="800" height="800" loading="lazy" alt="">Phoenix</a>
@@ -273,14 +296,16 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
         <a href="img/art/uplink.webp"><img src="img/art/uplink.webp" width="800" height="800" loading="lazy" alt="">Uplink</a>
         <a href="img/art/wm.webp"><img src="img/art/wm.webp" width="800" height="800" loading="lazy" alt="">WM Stamp</a>
       </div>
+      <h3 class="art-label">Outer Heaven tier symbols</h3>
       <div class="art tiers">
         <a href="img/art/council.webp"><img src="img/art/council.webp" width="800" height="800" loading="lazy" alt="">All-Knowing Council</a>
         <a href="img/art/trusted.webp"><img src="img/art/trusted.webp" width="800" height="800" loading="lazy" alt="">Trusted Few</a>
         <a href="img/art/cognizant.webp"><img src="img/art/cognizant.webp" width="800" height="800" loading="lazy" alt="">Cognizant</a>
         <a href="img/art/vetting.webp"><img src="img/art/vetting.webp" width="800" height="800" loading="lazy" alt="">Vetting</a>
       </div>
+      <h3 class="art-label">Tokens</h3>
       <div class="art tokens">
-        <a href="img/art/full-spectrum.webp" data-name="Full-Spectrum" data-tint="#b98cff"><img src="img/art/full-spectrum.webp" width="800" height="800" loading="lazy" alt="">Full-Spectrum<small>Tap for all the colors</small></a>
+        <a href="img/art/full-spectrum.webp" data-name="Full-Spectrum" data-tint="#b98cff"><img src="img/art/full-spectrum.webp" width="800" height="800" loading="lazy" alt=""><span><b class="title">Full-Spectrum</b><span class="spectrum" aria-hidden="true"><i style="--c:#ff3b2b;--i:0"></i><i style="--c:#3bff2f;--i:1"></i><i style="--c:#2f63ff;--i:2"></i><i style="--c:#ffe81f;--i:3"></i><i style="--c:#1ff2ff;--i:4"></i><i style="--c:#ff2fe0;--i:5"></i></span><small>Tap to open all 7 colors</small></span></a>
         <a href="img/art/red.webp" class="color" data-tint="#ff3b2b"><img src="img/art/red.webp" width="800" height="800" loading="lazy" alt="">Red</a>
         <a href="img/art/green.webp" class="color" data-tint="#3bff2f"><img src="img/art/green.webp" width="800" height="800" loading="lazy" alt="">Green</a>
         <a href="img/art/blue.webp" class="color" data-tint="#2f63ff"><img src="img/art/blue.webp" width="800" height="800" loading="lazy" alt="">Blue</a>
@@ -555,6 +580,8 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
     document.documentElement.style.overflow = "hidden";
     viewer.showModal();
     go(i);
+    // The piece glitches in as the viewer opens.
+    if (!still) strip.children[i].firstChild.classList.add("glitch");
     try { history.pushState({ viewer: true }, ""); } catch {}
   }));
 }
