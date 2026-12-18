@@ -21,7 +21,7 @@
 @font-face { font-family: "Share Tech Mono"; font-display: swap; src: url(fonts/share-tech-mono.woff2) format("woff2"); }
 :root {
   color-scheme: dark;
-  --bg: #000; --rule: #23272d; --text: #eceff3; --muted: #98a1ad; --glow: #a9dcff;
+  --bg: #000; --rule: #23272d; --text: #eceff3; --muted: #98a1ad; --rest: #a9dcff; --glow: var(--rest);
   --display: "Chakra Petch", Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
   --mono: "Share Tech Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
@@ -106,6 +106,10 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 /* Songs play on the page. The triangle shows which links do that. */
 .player { aspect-ratio: 16 / 9; margin: 12px 0; background: #000; border: 1px solid var(--rule); }
 .player iframe { display: block; width: 100%; height: 100%; border: 0; }
+/* While a song plays, the whole page's glow takes the main color of its thumbnail,
+   and the player sits in a soft haze of the thumbnail's colors. */
+.player { position: relative; z-index: 0; border-color: var(--glow); box-shadow: 0 0 16px -4px var(--glow); }
+.player::before { content: ""; position: absolute; inset: -8px; z-index: -1; background: var(--haze, var(--glow)); filter: blur(20px); opacity: 0.55; pointer-events: none; }
 .player + .feature img, .player + .feature .shot, .player + .feature::before { display: none; }
 /* Tracks are numbered like a terminal readout, and the one playing says so. */
 .tracks { counter-reset: track; margin-top: 8px; }
@@ -183,8 +187,10 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 .viewer button:disabled { opacity: 0.3; cursor: default; border-color: var(--rule); }
 .viewer .strip { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior: contain; scrollbar-width: none; }
 .viewer .strip::-webkit-scrollbar { display: none; }
-.viewer figure { flex: 0 0 100%; margin: 0; padding: 8px 16px; scroll-snap-align: center; scroll-snap-stop: always; display: grid; min-width: 0; }
-.viewer figure img { width: 100%; height: 100%; object-fit: contain; }
+/* The figure's one cell is exactly the space between the bars, so a picture can never be taller than the screen.
+   Without the minmax row, the cell grew to the picture's own height and big pieces spilled off the bottom on desktop. */
+.viewer figure { flex: 0 0 100%; margin: 0; padding: 8px 16px; scroll-snap-align: center; scroll-snap-stop: always; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-width: 0; min-height: 0; overflow: hidden; }
+.viewer figure img { width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; }
 
 /* Tokens: a row of triangle swatches, one per color, that fans out of Full-Spectrum when the viewer opens.
    The room glows in the color you're on, and switching colors glitches the picture over. */
@@ -332,17 +338,17 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
     <section id="music">
       <h2>Music</h2>
       <h3 class="art-label">Featured track</h3>
-      <a class="feature" href="https://www.youtube.com/watch?v=QGieu6Uu1cI&amp;list=PLFDs3nHOFEso" data-glow="red">
+      <a class="feature" href="https://www.youtube.com/watch?v=QGieu6Uu1cI&amp;list=PLFDs3nHOFEso" data-glow="tiktok" data-colors="#38eebb #ee385c #7a5cff">
         <span class="shot"><img src="img/crumbling-thrones.webp" width="960" height="540" loading="lazy" alt=""></span>
         <p><b>The Crumbling Thrones</b><small>Original music. Press to play it here.</small><span class="tag">Original music · YouTube</span></p>
       </a>
       <h3 class="art-label">Tracks</h3>
       <ul class="links tracks">
-        <li><a href="https://www.youtube.com/watch?v=T710CSpcZmk&amp;list=PLFDs3nHOFEso" data-glow="red"><b>The Highest Seats</b></a></li>
-        <li><a href="https://www.youtube.com/watch?v=QVFob4Kb1Q4&amp;list=PLFDs3nHOFEso" data-glow="red"><b>Headcount</b></a></li>
-        <li><a href="https://www.youtube.com/watch?v=xruqfHdvJrk&amp;list=PLFDs3nHOFEso" data-glow="red"><b>Dead Drop</b></a></li>
-        <li><a href="https://www.youtube.com/watch?v=yDHiBwQyF28&amp;list=PLFDs3nHOFEso" data-glow="red"><b>Final Draft</b></a></li>
-        <li><a href="https://www.youtube.com/playlist?list=PLFDs3nHOFEso" data-glow="red"><b>Play everything</b><span class="at">My original music playlist</span></a></li>
+        <li><a href="https://www.youtube.com/watch?v=T710CSpcZmk&amp;list=PLFDs3nHOFEso" data-glow="purple" data-colors="#b26bff #ee384c #ffd21f #38eeaa #38a8ee"><b>The Highest Seats</b></a></li>
+        <li><a href="https://www.youtube.com/watch?v=QVFob4Kb1Q4&amp;list=PLFDs3nHOFEso" data-glow="red" data-colors="#ff3b55 #f7a6be"><b>Headcount</b></a></li>
+        <li><a href="https://www.youtube.com/watch?v=xruqfHdvJrk&amp;list=PLFDs3nHOFEso" data-glow="yellow" data-colors="#ffc23a #f5e287"><b>Dead Drop</b></a></li>
+        <li><a href="https://www.youtube.com/watch?v=yDHiBwQyF28&amp;list=PLFDs3nHOFEso" data-glow="red" data-colors="#ff3a47 #ff7a5a"><b>Final Draft</b></a></li>
+        <li><a href="https://www.youtube.com/playlist?list=PLFDs3nHOFEso" data-glow="red" data-colors="#38eebb #b26bff #ff3b55 #ffc23a #ff3a47"><b>Play everything</b><span class="at">My original music playlist</span></a></li>
       </ul>
     </section>
 
@@ -561,15 +567,24 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 
 // YouTube links under Music play on the page: press one to open the player there,
 // press it again to close it. Opening one in a new tab still goes to YouTube.
+// The page glows in the playing song's thumbnail colors (data-colors, main color first) until it stops.
 {
   const player = document.createElement("div");
   player.className = "player";
   let playing = null;
+  const tint = (a) => {
+    const colors = a?.dataset.colors?.split(" ") ?? [];
+    const root = document.documentElement.style;
+    if (colors.length) root.setProperty("--rest", colors[0]); else root.removeProperty("--rest");
+    if (colors.length) player.style.setProperty("--haze", `linear-gradient(110deg, ${(colors.length > 1 ? colors : [colors[0], colors[0]]).join(", ")})`);
+    document.dispatchEvent(new Event("playingchange"));
+  };
   const stop = () => {
     playing?.setAttribute("aria-expanded", "false");
     playing = null;
     player.replaceChildren();
     player.remove();
+    tint();
   };
   player.addEventListener("stop", stop);
   for (const a of document.querySelectorAll("#music a[href*='youtube.com/']")) {
@@ -592,6 +607,7 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
       if (a.matches(".feature")) a.before(player); else a.after(player);
       a.setAttribute("aria-expanded", "true");
       playing = a;
+      tint(a);
       player.scrollIntoView({ block: "nearest" });
     });
   }
@@ -733,15 +749,25 @@ if (matchMedia("(hover: hover) and (min-width: 821px)").matches) {
     img.alt = ""; img.dataset.glow = name;
     figure.append(img);
   }
-  const glow = (name) => {
+  // With nothing pointed at, the figure rests on the playing song's glow, or the normal one.
+  const glow = (a, pointed) => {
+    a ??= document.querySelector('#music a[aria-expanded="true"]');
+    const name = a?.dataset.glow;
     // The normal one stays underneath, so the fade never dips to black.
     for (const img of figure.querySelectorAll("[data-glow]")) img.classList.toggle("on", img.dataset.glow === name);
-    document.documentElement.style.setProperty("--glow", GLOWS[name] ?? "");
+    // A song's own thumbnail color beats the figure's preset one; with nothing pointed at, the page falls back to --rest.
+    const color = pointed ? a.dataset.colors?.split(" ")[0] ?? GLOWS[name] : "";
+    document.documentElement.style.setProperty("--glow", color ?? "");
   };
   for (const a of document.querySelectorAll("a[data-glow]")) {
-    for (const on of ["mouseenter", "focus"]) a.addEventListener(on, () => glow(a.dataset.glow));
+    for (const on of ["mouseenter", "focus"]) a.addEventListener(on, () => glow(a, true));
     for (const off of ["mouseleave", "blur"]) a.addEventListener(off, () => glow());
   }
+  // Starting or stopping a song keeps the glow of the link you're pointing at, if any.
+  document.addEventListener("playingchange", () => {
+    const pointed = document.querySelector("a[data-glow]:hover");
+    glow(pointed ?? undefined, !!pointed);
+  });
 }
 </script>
 </body>
