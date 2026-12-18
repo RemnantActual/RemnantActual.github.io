@@ -194,8 +194,8 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 .work > section.glitch-in { animation: glitch 0.34s steps(1, end); will-change: transform, clip-path, filter; }
 @media (prefers-reduced-motion: reduce) { #poems.reveal .poem h3, #poems.reveal .poem p > span, .art a:hover img, .viewer .swatches button, .viewer img.glitch, .work > section.glitch-in, h1.glitching, h1.glitching::before, h1.glitching::after { animation: none; } }
 
-/* One line of the poem per line. On a narrow screen the script shrinks the text so every
-   line fits on one row; only on a very small screen does a line still wrap, with its second half indented. */
+/* One line of the poem per row, always: lines never wrap, and on a narrow screen the script
+   measures each line in the real font and shrinks the text until the longest one fits. */
 .poem { position: relative; margin-top: 8px; }
 .poem + .poem { margin-top: 56px; padding-top: 44px; border-top: 1px solid var(--rule); }
 /* HUD brackets sit just outside the poem, in the page margin, so they take no room from the lines. */
@@ -206,7 +206,9 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 .poem-meta::before { content: "// "; color: var(--glow); letter-spacing: 0; }
 .poem h3 { margin: 0 0 18px; font: 700 28px/1.15 var(--display); }
 /* A thin line of light runs down beside the poem and fades out at the bottom. */
-.poem p { margin: 0; padding-left: 14px; line-height: 1.6; background: linear-gradient(var(--glow), transparent) 0 0 / 1px 100% no-repeat; }
+/* The line of light sits in the page margin, like the brackets, so the poem keeps its full width. */
+.poem p { position: relative; margin: 0; line-height: 1.6; }
+.poem p::before { content: ""; position: absolute; top: 0; bottom: 0; left: -9px; width: 1px; background: linear-gradient(var(--glow), transparent); }
 /* Opening the tab, the title glitches in and the lines come up one after another. */
 #poems.reveal .poem h3 { animation: glitch 0.38s steps(1, end); }
 #poems.reveal .poem p > span { animation: line-in 0.5s backwards cubic-bezier(0.2, 0.8, 0.3, 1); animation-delay: calc(0.2s + var(--n) * 50ms); }
@@ -214,7 +216,7 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 .poem-index { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 28px; padding: 0; list-style: none; font: 14px/1.4 var(--mono); }
 .poem-index button { padding: 0; background: none; border: 0; color: var(--muted); font: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; }
 .poem-index button:hover { color: var(--text); text-decoration-color: var(--glow); }
-.poem p > span { display: block; padding-left: 1.5em; text-indent: -1.5em; overflow-wrap: break-word; }
+.poem p > span { display: block; white-space: nowrap; }
 
 /* Games and programs, Music, Art, Poems and Community share one spot, one tab at a time.
    Without JavaScript the tabs stay hidden and all five show, one under the other. */
@@ -402,22 +404,36 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
     bar.classList.toggle("two-rows", tooWide);
   };
   fit();
-  // Shrink a poem's text until its longest line fits on one row, down to 12px at the smallest.
+  // Fit each poem to the room it has: measure every line as the browser actually draws it,
+  // scale the text so the widest one fits, then check again and step down until none sticks out.
+  // A 2% margin keeps rounding on phones from pushing a line over the edge.
   const fitPoems = () => {
     for (const p of document.querySelectorAll(".poem p")) {
       if (!p.getClientRects().length) continue;
+      const lines = [...p.children];
       p.style.fontSize = "";
-      p.style.whiteSpace = "nowrap";
-      const cs = getComputedStyle(p);
-      const full = parseFloat(cs.fontSize);
-      const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
-      const ratio = (p.clientWidth - pad) / (p.scrollWidth - pad);
-      p.style.whiteSpace = "";
-      if (ratio < 1) p.style.fontSize = `${Math.max(12, Math.floor(full * ratio * 0.97 * 10) / 10)}px`;
+      const full = parseFloat(getComputedStyle(p).fontSize);
+      const room = p.clientWidth;
+      const widest = () => Math.max(...lines.map((l) => l.scrollWidth));
+      if (!room || widest() <= room * 0.98) continue;
+      let size = Math.floor(full * (room * 0.98) / widest() * 10) / 10;
+      for (let k = 0; k < 40 && size > 8; k++) {
+        p.style.fontSize = `${size}px`;
+        if (widest() <= room * 0.98) break;
+        size = Math.round((size - 0.2) * 10) / 10;
+      }
     }
   };
   const refit = () => { fit(); fitPoems(); };
-  if (window.ResizeObserver) new ResizeObserver(refit).observe(bar.parentElement);
+  if (window.ResizeObserver) {
+    new ResizeObserver(refit).observe(bar.parentElement);
+    // Also refit when a poem's own width changes, as when its tab opens or the phone turns.
+    const widths = new WeakMap();
+    const poemObserver = new ResizeObserver((entries) => {
+      if (entries.some((e) => widths.get(e.target) !== Math.round(e.contentRect.width) && widths.set(e.target, Math.round(e.contentRect.width)))) fitPoems();
+    });
+    document.querySelectorAll(".poem p").forEach((p) => poemObserver.observe(p));
+  }
   else addEventListener("resize", refit);
   document.fonts?.ready.then(refit);
   let current = null;
