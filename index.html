@@ -11,12 +11,19 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="img/favicon.png">
+<link rel="preload" href="fonts/chakra-petch-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="apple-touch-icon" href="img/touch.png">
 <style>
+/* Chakra Petch (sharp, cut-corner letters) for the name, headings and tabs; Share Tech Mono for the terminal-style bits.
+   Both are free fonts (SIL Open Font License), kept on this site in fonts/: about 33 KB together, Latin letters only. */
+@font-face { font-family: "Chakra Petch"; font-weight: 500; font-display: swap; src: url(fonts/chakra-petch-500.woff2) format("woff2"); }
+@font-face { font-family: "Chakra Petch"; font-weight: 600 700; font-display: swap; src: url(fonts/chakra-petch-700.woff2) format("woff2"); }
+@font-face { font-family: "Share Tech Mono"; font-display: swap; src: url(fonts/share-tech-mono.woff2) format("woff2"); }
 :root {
   color-scheme: dark;
   --bg: #000; --rule: #23272d; --text: #eceff3; --muted: #98a1ad; --glow: #a9dcff;
-  --display: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+  --display: "Chakra Petch", Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+  --mono: "Share Tech Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -37,7 +44,7 @@ img { display: block; }
   -webkit-mask: var(--fade); -webkit-mask-composite: source-in; mask: var(--fade); mask-composite: intersect; }
 .figure img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.35s; }
 .figure img.on { opacity: 1; }
-h1 { margin: -56px 0 0; position: relative; font: 700 clamp(42px, 5.4vw, 68px)/0.95 var(--display); letter-spacing: -0.01em; }
+h1 { margin: -56px 0 0; position: relative; font: 700 clamp(42px, 5.4vw, 68px)/0.95 var(--display); letter-spacing: 0.01em; text-transform: uppercase; }
 /* The name glitches when the page opens, every so often after that, and when you tap it:
    magenta and cyan copies tear sideways over it for a moment, like the art viewer's color switch. */
 h1[data-text] { isolation: isolate; }
@@ -64,7 +71,8 @@ h1.glitching::after { animation: name-tear-b 0.45s steps(1, end); }
   100% { opacity: 0; transform: none; clip-path: none; }
 }
 h1[data-text] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.bio { margin: 14px 0 0; max-width: 34ch; color: var(--muted); }
+.bio { margin: 14px 0 0; max-width: 36ch; color: var(--muted); font: 16px/1.6 var(--mono); }
+.bio::before { content: "> "; color: var(--glow); }
 
 main { padding: 72px 0 80px; }
 section + section { margin-top: 64px; }
@@ -72,9 +80,9 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 .links { list-style: none; margin: 0; padding: 0; }
 .links a { display: flex; align-items: center; gap: 16px; padding: 15px 0; border-bottom: 1px solid var(--rule); text-decoration: none; transition: border-color 0.2s; }
 .links a:hover, .links a:focus-visible { border-color: var(--glow); }
-.links b { font-weight: 600; font-size: 18px; }
+.links b { font: 600 19px/1.3 var(--display); }
 .links small { display: block; font-size: 15px; color: var(--muted); }
-.links .at { margin-left: auto; font-size: 15px; color: var(--muted); overflow-wrap: anywhere; text-align: right; }
+.links .at { margin-left: auto; font: 15px/1.4 var(--mono); color: var(--muted); overflow-wrap: anywhere; text-align: right; }
 .links a:hover .at { color: var(--text); }
 .links img { width: 52px; height: 52px; object-fit: contain; flex: none; }
 
@@ -82,7 +90,7 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 .feature img { width: 100%; height: auto; border: 1px solid var(--rule); transition: border-color 0.2s; }
 .feature:hover img { border-color: var(--glow); }
 .feature p { margin: 12px 0 8px; }
-.feature b { font-size: 18px; font-weight: 600; }
+.feature b { font: 600 20px/1.3 var(--display); }
 .feature small { display: block; font-size: 15px; color: var(--muted); }
 
 /* Songs play on the page. The triangle shows which links do that. */
@@ -112,12 +120,13 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 .tokens .color { display: none; }
 .no-viewer .tokens .color { display: block; }
 .art small { display: block; font-size: 13px; color: var(--muted); }
-.art a { text-decoration: none; text-align: center; font-size: 14px; line-height: 1.3; color: var(--muted); }
+.art a { text-decoration: none; text-align: center; font: 14px/1.3 var(--mono); color: var(--muted); }
 .art a:hover { color: var(--text); }
 .art img { width: 100%; height: auto; margin: 0 auto 8px; transition: transform 0.25s; }
 .logos img { width: min(100%, 190px); }
 .art a:hover img { transform: scale(1.04); }
 .hint { margin: 0; color: var(--muted); font-size: 15px; }
+.art small { font-family: var(--mono); }
 
 /* Tapping a piece of art opens it full screen. Swipe or use the arrows to move through them all;
    ×, Escape, a tap beside the picture or the phone's back gesture closes it. */
@@ -126,7 +135,7 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 .viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 .viewer .bar { display: flex; align-items: center; gap: 12px; padding: max(8px, env(safe-area-inset-top)) 12px 8px; }
 .viewer .bar + .strip + .bar { padding: 8px 12px max(12px, env(safe-area-inset-bottom)); }
-.viewer .count { color: var(--muted); font-size: 15px; padding-left: 4px; }
+.viewer .count { color: var(--muted); font: 15px var(--mono); padding-left: 4px; }
 .viewer .name { flex: 1; text-align: center; font: 600 18px/1.2 var(--display); }
 .viewer button { width: 44px; height: 44px; flex: none; display: grid; place-items: center; margin-left: auto; background: none; border: 1px solid var(--rule); border-radius: 50%; color: var(--text); font-size: 26px; line-height: 1; cursor: pointer; }
 .viewer .bar + .strip + .bar button { margin: 0; }
