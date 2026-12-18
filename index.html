@@ -192,14 +192,29 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 }
 /* Switching tabs glitches the new one in. */
 .work > section.glitch-in { animation: glitch 0.34s steps(1, end); will-change: transform, clip-path, filter; }
-@media (prefers-reduced-motion: reduce) { .art a:hover img, .viewer .swatches button, .viewer img.glitch, .work > section.glitch-in, h1.glitching, h1.glitching::before, h1.glitching::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #poems.reveal .poem h3, #poems.reveal .poem p > span, .art a:hover img, .viewer .swatches button, .viewer img.glitch, .work > section.glitch-in, h1.glitching, h1.glitching::before, h1.glitching::after { animation: none; } }
 
 /* One line of the poem per line. On a narrow screen the script shrinks the text so every
    line fits on one row; only on a very small screen does a line still wrap, with its second half indented. */
-.poem + .poem { margin-top: 48px; padding-top: 40px; border-top: 1px solid var(--rule); }
-.poem h3 { margin: 0 0 16px; font: 600 22px/1.25 var(--display); }
-.poem p { margin: 0; line-height: 1.6; }
-.poem span { display: block; padding-left: 1.5em; text-indent: -1.5em; overflow-wrap: break-word; }
+.poem { position: relative; margin-top: 8px; }
+.poem + .poem { margin-top: 56px; padding-top: 44px; border-top: 1px solid var(--rule); }
+/* HUD brackets sit just outside the poem, in the page margin, so they take no room from the lines. */
+.poem::before, .poem::after { content: ""; position: absolute; width: 18px; height: 18px; border: 0 solid rgba(169, 220, 255, 0.35); pointer-events: none; }
+.poem::before { top: -10px; left: -14px; border-width: 1px 0 0 1px; }
+.poem::after { right: -14px; bottom: -10px; border-width: 0 1px 1px 0; }
+.poem-meta { display: block; margin: 0 0 8px; font: 13px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.poem-meta::before { content: "// "; color: var(--glow); letter-spacing: 0; }
+.poem h3 { margin: 0 0 18px; font: 700 28px/1.15 var(--display); }
+/* A thin line of light runs down beside the poem and fades out at the bottom. */
+.poem p { margin: 0; padding-left: 14px; line-height: 1.6; background: linear-gradient(var(--glow), transparent) 0 0 / 1px 100% no-repeat; }
+/* Opening the tab, the title glitches in and the lines come up one after another. */
+#poems.reveal .poem h3 { animation: glitch 0.38s steps(1, end); }
+#poems.reveal .poem p > span { animation: line-in 0.5s backwards cubic-bezier(0.2, 0.8, 0.3, 1); animation-delay: calc(0.2s + var(--n) * 50ms); }
+@keyframes line-in { from { opacity: 0; transform: translateX(-10px); } }
+.poem-index { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 28px; padding: 0; list-style: none; font: 14px/1.4 var(--mono); }
+.poem-index button { padding: 0; background: none; border: 0; color: var(--muted); font: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; }
+.poem-index button:hover { color: var(--text); text-decoration-color: var(--glow); }
+.poem p > span { display: block; padding-left: 1.5em; text-indent: -1.5em; overflow-wrap: break-word; }
 
 /* Games and programs, Music, Art, Poems and Community share one spot, one tab at a time.
    Without JavaScript the tabs stay hidden and all five show, one under the other. */
@@ -317,7 +332,9 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
 
     <section id="poems">
       <h2>Poems</h2>
-      <article class="poem">
+      <!-- To add a poem, copy an <article class="poem">: a title, then one <span> per line.
+           With two or more, a list of titles shows at the top. -->
+      <article class="poem" id="poem-sins-of-the-father">
         <h3>The Sins of the Father</h3>
         <p>
           <span>The Sins of the Father shall not be absolved</span>
@@ -391,8 +408,10 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
       if (!p.getClientRects().length) continue;
       p.style.fontSize = "";
       p.style.whiteSpace = "nowrap";
-      const full = parseFloat(getComputedStyle(p).fontSize);
-      const ratio = p.clientWidth / p.scrollWidth;
+      const cs = getComputedStyle(p);
+      const full = parseFloat(cs.fontSize);
+      const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+      const ratio = (p.clientWidth - pad) / (p.scrollWidth - pad);
       p.style.whiteSpace = "";
       if (ratio < 1) p.style.fontSize = `${Math.max(12, Math.floor(full * ratio * 0.97 * 10) / 10)}px`;
     }
@@ -413,6 +432,14 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
       if (on && focus) t.focus();
     }
     fitPoems();
+    if (id === "poems" && current !== null) {
+      const poems = document.getElementById("poems");
+      poems.classList.remove("reveal");
+      void poems.offsetWidth;
+      poems.classList.add("reveal");
+      clearTimeout(poems.revealTimer);
+      poems.revealTimer = setTimeout(() => poems.classList.remove("reveal"), 2000);
+    }
     if (changed) {
       const panel = document.getElementById(id);
       panel.classList.remove("glitch-in");
@@ -441,6 +468,34 @@ h2 { margin: 0 0 8px; font: 600 26px/1.2 var(--display); }
       show(next.getAttribute("aria-controls"), true);
     });
   });
+}
+
+// Each poem gets a small label with its number and how many lines it has, worked out from the page,
+// and once there are two or more, a list of titles at the top jumps to each one.
+{
+  const poems = [...document.querySelectorAll("#poems .poem")];
+  poems.forEach((poem, i) => {
+    const lines = [...poem.querySelectorAll("p > span")];
+    lines.forEach((line, n) => line.style.setProperty("--n", n));
+    const meta = document.createElement("span");
+    meta.className = "poem-meta";
+    meta.textContent = `Poem ${String(i + 1).padStart(2, "0")} \u00b7 ${lines.length} lines`;
+    poem.prepend(meta);
+  });
+  if (poems.length > 1) {
+    const index = document.createElement("ul");
+    index.className = "poem-index";
+    index.setAttribute("aria-label", "Poems");
+    for (const poem of poems) {
+      const li = document.createElement("li");
+      const b = document.createElement("button");
+      b.textContent = poem.querySelector("h3").textContent;
+      b.addEventListener("click", () => poem.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
+      li.append(b);
+      index.append(li);
+    }
+    poems[0].before(index);
+  }
 }
 
 // YouTube links under Music play on the page: press one to open the player there,
