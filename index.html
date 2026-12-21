@@ -361,7 +361,7 @@ html.rainbow-glow #music .feature:hover .shot, html.rainbow-glow #music .feature
 
   <main>
     <!-- To add a link, copy an <li>. data-glow picks the figure's color:
-         purple, pink, red, green, yellow, tiktok. Leave it off for the normal one. -->
+         purple, pink, red, green, yellow, blue, cyan, tiktok. Leave it off for the normal one. -->
     <nav class="tabs" role="tablist" aria-label="My work" hidden>
       <button role="tab" id="tab-games" aria-controls="games">Games &amp; Programs</button>
       <button role="tab" id="tab-music" aria-controls="music">Music</button>
@@ -469,16 +469,17 @@ html.rainbow-glow #music .feature:hover .shot, html.rainbow-glow #music .feature
     <section id="status">
       <h2>Status</h2>
       <!-- The eye in my Discord custom status. To add one, copy an <li>: class picks its color
-           (red, yellow, green, blue, cyan, purple), and the picture goes in img/status/. -->
+           (red, yellow, green, blue, cyan, purple), data-glow lights the figure in it while someone points at it,
+           and the picture goes in img/status/. -->
       <h3 class="art-label">What my eye means</h3>
       <p class="hint">The eye in my Discord custom status tells you whether to message me. <b>Check it before you DM.</b></p>
       <ol class="eyes">
-        <li class="red"><img src="img/status/red.webp" width="128" height="128" alt=""><span><span class="code">Red</span><b>Do not message</b></span></li>
-        <li class="yellow"><img src="img/status/yellow.webp" width="128" height="128" alt=""><span><span class="code">Yellow</span><b>Gaming</b><small>Expect a response later</small></span></li>
-        <li class="green"><img src="img/status/green.webp" width="128" height="128" alt=""><span><span class="code">Green</span><b>Online</b><small>Message me</small></span></li>
-        <li class="blue"><img src="img/status/blue.webp" width="128" height="128" alt=""><span><span class="code">Blue</span><b>Working</b></span></li>
-        <li class="cyan"><img src="img/status/cyan.webp" width="128" height="128" alt=""><span><span class="code">Cyan</span><b>Working on a project</b></span></li>
-        <li class="purple"><img src="img/status/purple.webp" width="128" height="128" alt=""><span><span class="code">Purple</span><b>Resting</b></span></li>
+        <li class="red" data-glow="red"><img src="img/status/red.webp" width="128" height="128" alt=""><span><span class="code">Red</span><b>Do not message</b></span></li>
+        <li class="yellow" data-glow="yellow"><img src="img/status/yellow.webp" width="128" height="128" alt=""><span><span class="code">Yellow</span><b>Gaming</b><small>Expect a response later</small></span></li>
+        <li class="green" data-glow="green"><img src="img/status/green.webp" width="128" height="128" alt=""><span><span class="code">Green</span><b>Online</b><small>Message me</small></span></li>
+        <li class="blue" data-glow="blue"><img src="img/status/blue.webp" width="128" height="128" alt=""><span><span class="code">Blue</span><b>Working</b></span></li>
+        <li class="cyan" data-glow="cyan"><img src="img/status/cyan.webp" width="128" height="128" alt=""><span><span class="code">Cyan</span><b>Working on a project</b></span></li>
+        <li class="purple" data-glow="purple"><img src="img/status/purple.webp" width="128" height="128" alt=""><span><span class="code">Purple</span><b>Resting</b></span></li>
       </ol>
     </section>
     </div>
@@ -832,7 +833,7 @@ const rainbowGlow = (on) => document.documentElement.classList.toggle("rainbow-g
 }
 
 // Only where there's a pointer to hover with and the figure is in view beside the links.
-const GLOWS = { purple: "#b26bff", pink: "#ff6fa8", tiktok: "#4ff0e6", red: "#ff5a5a", green: "#62f04a", yellow: "#ffd21f" };
+const GLOWS = { purple: "#b26bff", pink: "#ff6fa8", tiktok: "#4ff0e6", red: "#ff5a5a", green: "#62f04a", yellow: "#ffd21f", blue: "#4a8cff", cyan: "#3fe6e6" };
 if (matchMedia("(hover: hover) and (min-width: 821px)").matches) {
   const figure = document.getElementById("figure");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -854,13 +855,14 @@ if (matchMedia("(hover: hover) and (min-width: 821px)").matches) {
     const color = !pointed ? "" : a.dataset.colors?.split(" ")[0] ?? GLOWS[name];
     document.documentElement.style.setProperty("--glow", color ?? "");
   };
-  for (const a of document.querySelectorAll("a[data-glow]")) {
+  // Links light it up, and so do the status eyes, which aren't links.
+  for (const a of document.querySelectorAll("a[data-glow], .eyes [data-glow]")) {
     for (const on of ["mouseenter", "focus"]) a.addEventListener(on, () => glow(a, true));
     for (const off of ["mouseleave", "blur"]) a.addEventListener(off, () => glow());
   }
   // Starting or stopping a song keeps the glow of the link you're pointing at, if any.
   document.addEventListener("playingchange", () => {
-    const pointed = document.querySelector("a[data-glow]:hover");
+    const pointed = document.querySelector("a[data-glow]:hover, .eyes [data-glow]:hover");
     glow(pointed ?? undefined, !!pointed);
   });
 }
