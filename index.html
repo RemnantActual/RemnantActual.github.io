@@ -268,6 +268,26 @@ html.rainbow-glow #music .feature:hover .shot, html.rainbow-glow #music .feature
 @media (hover: hover) { .card:hover img { animation: glitch 0.38s steps(1, end); } }
 @media (max-width: 400px) { .card { gap: 14px; padding: 16px 12px; } .card img { width: 56px; height: 56px; } }
 
+/* Status: what the eye in my Discord status means. Each color is a see-through row like the Community cards,
+   with its brackets, edge and label in the eye's own color. They're not links, so nothing moves when pointed at. */
+#status .art-label { margin-top: 0; }
+#status .hint { margin-top: 16px; }
+#status .hint b { color: var(--text); font-weight: 600; }
+.eyes { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 14px; }
+.eyes li { --c: var(--text); position: relative; display: flex; align-items: center; gap: 18px; padding: 12px 16px;
+  background: rgba(169, 220, 255, 0.035); border: 1px solid var(--rule); border-left: 2px solid var(--c); }
+.eyes li::before, .eyes li::after { content: ""; position: absolute; width: 12px; height: 12px; border: 0 solid color-mix(in srgb, var(--c) 60%, transparent); pointer-events: none; }
+.eyes li::before { top: -5px; left: -5px; border-width: 1px 0 0 1px; }
+.eyes li::after { right: -5px; bottom: -5px; border-width: 0 1px 1px 0; }
+.eyes img { width: 64px; height: 64px; flex: none; border-radius: 50%; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--c) 55%, transparent)); }
+.eyes .code { display: block; margin-bottom: 4px; font: 12px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--c); }
+.eyes .code::before { content: "// "; }
+.eyes b { display: block; font: 600 20px/1.25 var(--display); }
+.eyes small { display: block; margin-top: 2px; font-size: 15px; color: var(--muted); }
+.eyes .red { --c: #e0303a; } .eyes .yellow { --c: #d8d020; } .eyes .green { --c: #2fd23a; }
+.eyes .blue { --c: #2f6fe8; } .eyes .cyan { --c: #1fc8c8; } .eyes .purple { --c: #9b30e8; }
+@media (max-width: 400px) { .eyes li { gap: 14px; padding: 12px; } .eyes img { width: 52px; height: 52px; } }
+
 /* One line of the poem per row, always: lines never wrap, and on a narrow screen the script
    measures each line in the real font and shrinks the text until the longest one fits. */
 .poem { position: relative; margin-top: 8px; }
@@ -292,19 +312,20 @@ html.rainbow-glow #music .feature:hover .shot, html.rainbow-glow #music .feature
 .poem-index button:hover { color: var(--text); text-decoration-color: var(--glow); }
 .poem p > span { display: block; white-space: nowrap; }
 
-/* Games and programs, Music, Art, Poems and Community share one spot, one tab at a time.
-   Without JavaScript the tabs stay hidden and all five show, one under the other. */
+/* Games and programs, Music, Art, Poems, Community and Status share one spot, one tab at a time.
+   Without JavaScript the tabs stay hidden and all six show, one under the other. */
 .tabs { display: flex; gap: 8px; margin: 0 0 24px; border-bottom: 1px solid var(--rule); }
 .tabs[hidden] { display: none; }
 .tabs button { padding: 10px 2px; margin: 0 14px -1px 0; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted);
   font: 600 18px/1.2 var(--display); cursor: pointer; white-space: nowrap; }
 .tabs button:hover { color: var(--text); }
 .tabs button[aria-selected="true"] { color: var(--text); border-color: var(--glow); }
-/* When the five tabs don't fit on one row, they sit 3 on top and 2 below, each row filling the width. */
+/* When the six tabs don't fit on one row, they sit 3 on top and 3 below, each row filling the width. */
 /* Games & Programs gets half the top row so its name stays on one line. */
-.tabs.two-rows { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0; }
-.tabs.two-rows button { grid-column: span 2; margin: 0 0 -1px; padding: 10px 4px; text-align: center; }
-.tabs.two-rows button:first-child, .tabs.two-rows button:nth-child(n + 4) { grid-column: span 4; }
+.tabs.two-rows { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0; }
+.tabs.two-rows button { grid-column: span 3; margin: 0 0 -1px; padding: 10px 4px; text-align: center; }
+.tabs.two-rows button:first-child { grid-column: span 6; }
+.tabs.two-rows button:nth-child(n + 4) { grid-column: span 4; }
 .tabs.two-rows button:nth-child(-n + 3):not([aria-selected="true"]) { border-bottom-color: var(--rule); border-bottom-width: 1px; padding-bottom: 11px; }
 .tabbed > section > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .work + section { margin-top: 64px; }
@@ -347,6 +368,7 @@ html.rainbow-glow #music .feature:hover .shot, html.rainbow-glow #music .feature
       <button role="tab" id="tab-art" aria-controls="art">Art</button>
       <button role="tab" id="tab-poems" aria-controls="poems">Poems</button>
       <button role="tab" id="tab-community" aria-controls="community">Community</button>
+      <button role="tab" id="tab-status" aria-controls="status">Status</button>
     </nav>
     <div class="work">
     <section id="games">
@@ -443,6 +465,22 @@ html.rainbow-glow #music .feature:hover .shot, html.rainbow-glow #music .feature
         <li><a class="card" href="https://remnantactual.github.io/MessageBoard/"><img src="img/art/uplink.webp" width="72" height="72" alt=""><span><b>Message board</b><small>Server notices, current projects and the Song of the Day.</small><span class="tag">Web page</span></span><span class="go" aria-hidden="true">&gt;</span></a></li>
       </ul>
     </section>
+
+    <section id="status">
+      <h2>Status</h2>
+      <!-- The eye in my Discord custom status. To add one, copy an <li>: class picks its color
+           (red, yellow, green, blue, cyan, purple), and the picture goes in img/status/. -->
+      <h3 class="art-label">What my eye means</h3>
+      <p class="hint">The eye in my Discord custom status tells you whether to message me. <b>Check it before you DM.</b></p>
+      <ol class="eyes">
+        <li class="red"><img src="img/status/red.webp" width="128" height="128" alt=""><span><span class="code">Red</span><b>Do not message</b></span></li>
+        <li class="yellow"><img src="img/status/yellow.webp" width="128" height="128" alt=""><span><span class="code">Yellow</span><b>Gaming</b><small>Expect a response later</small></span></li>
+        <li class="green"><img src="img/status/green.webp" width="128" height="128" alt=""><span><span class="code">Green</span><b>Online</b><small>Message me</small></span></li>
+        <li class="blue"><img src="img/status/blue.webp" width="128" height="128" alt=""><span><span class="code">Blue</span><b>Working</b></span></li>
+        <li class="cyan"><img src="img/status/cyan.webp" width="128" height="128" alt=""><span><span class="code">Cyan</span><b>Working on a project</b></span></li>
+        <li class="purple"><img src="img/status/purple.webp" width="128" height="128" alt=""><span><span class="code">Purple</span><b>Resting</b></span></li>
+      </ol>
+    </section>
     </div>
 
     <section>
@@ -461,7 +499,7 @@ html.rainbow-glow #music .feature:hover .shot, html.rainbow-glow #music .feature
 </div>
 
 <script>
-// Tabs for Games & Programs, Music, Art, Poems and Community. The address keeps the open one (#games, #music, #art, #poems, #community),
+// Tabs for Games & Programs, Music, Art, Poems, Community and Status. The address keeps the open one (#games, #music, #art, #poems, #community, #status),
 // so a link straight to a tab opens it.
 {
   const tabs = [...document.querySelectorAll(".tabs [role=tab]")];
@@ -473,7 +511,7 @@ html.rainbow-glow #music .feature:hover .shot, html.rainbow-glow #music .feature
     panel.setAttribute("role", "tabpanel");
     panel.setAttribute("aria-labelledby", t.id);
   }
-  // If the tabs don't fit on one row, lay them out 3 on top and 2 below.
+  // If the tabs don't fit on one row, lay them out 3 on top and 3 below.
   const bar = document.querySelector(".tabs");
   const fit = () => {
     bar.classList.remove("two-rows");
